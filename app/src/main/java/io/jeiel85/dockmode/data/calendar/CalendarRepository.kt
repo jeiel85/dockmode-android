@@ -1,12 +1,14 @@
 package io.jeiel85.dockmode.data.calendar
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
 import io.jeiel85.dockmode.domain.model.CalendarEventSummary
+import io.jeiel85.dockmode.util.CalendarFilters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Calendar
@@ -26,39 +28,43 @@ class CalendarRepository(private val context: Context) {
                     return@runCatching emptyList()
                 }
                 val (start, end) = todayRangeMillis(nowMillis)
-                queryEvents(start, end)
+                queryEvents(start, end, nowMillis)
             }
         }
 
-    private fun queryEvents(rangeStart: Long, rangeEnd: Long): List<CalendarEventSummary> {
+    private fun queryEvents(rangeStart: Long, rangeEnd: Long, nowMillis: Long): List<CalendarEventSummary> {
+        // Instances expands recurring events (RRULE) into concrete occurrences and only returns
+        // occurrences overlapping the requested window. The window is widened by one day on both
+        // sides because all-day instances are stored as UTC midnight bounds; the exact local-day
+        // match is applied afterwards by CalendarFilters.occursOnLocalDay.
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
+            ContentUris.appendId(it, rangeStart - DAY_MILLIS)
+            ContentUris.appendId(it, rangeEnd + DAY_MILLIS)
+        }.build()
         val projection = arrayOf(
-            CalendarContract.Events._ID,
-            CalendarContract.Events.TITLE,
-            CalendarContract.Events.DTSTART,
-            CalendarContract.Events.DTEND,
-            CalendarContract.Events.ALL_DAY,
-            CalendarContract.Events.DURATION,
+            CalendarContract.Instances._ID,
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY,
         )
-        val selection = "(${CalendarContract.Events.DTSTART} < ?) AND " +
-            "((${CalendarContract.Events.DTEND} > ?) OR ${CalendarContract.Events.ALL_DAY} = 1) AND " +
-            "${CalendarContract.Events.DELETED} = 0"
-        val args = arrayOf(rangeEnd.toString(), rangeStart.toString())
-        val sort = "${CalendarContract.Events.DTSTART} ASC"
-        return context.contentResolver.query(
-            CalendarContract.Events.CONTENT_URI,
+        val sort = "${CalendarContract.Instances.BEGIN} ASC"
+        val events = context.contentResolver.query(
+            uri,
             projection,
-            selection,
-            args,
+            null,
+            null,
             sort,
         )?.use(::mapCursor).orEmpty()
+        return events.filter { CalendarFilters.occursOnLocalDay(it, nowMillis) }
     }
 
     private fun mapCursor(cursor: Cursor): List<CalendarEventSummary> {
-        val idIndex = cursor.getColumnIndexOrThrow(CalendarContract.Events._ID)
-        val titleIndex = cursor.getColumnIndexOrThrow(CalendarContract.Events.TITLE)
-        val startIndex = cursor.getColumnIndexOrThrow(CalendarContract.Events.DTSTART)
-        val endIndex = cursor.getColumnIndexOrThrow(CalendarContract.Events.DTEND)
-        val allDayIndex = cursor.getColumnIndexOrThrow(CalendarContract.Events.ALL_DAY)
+        val idIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances._ID)
+        val titleIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.TITLE)
+        val startIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.BEGIN)
+        val endIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.END)
+        val allDayIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.ALL_DAY)
 
         val results = mutableListOf<CalendarEventSummary>()
         while (cursor.moveToNext()) {
@@ -77,6 +83,8 @@ class CalendarRepository(private val context: Context) {
     }
 
     companion object {
+        private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
+
         internal fun todayRangeMillis(
             nowMillis: Long,
             timeZone: TimeZone = TimeZone.getDefault(),
