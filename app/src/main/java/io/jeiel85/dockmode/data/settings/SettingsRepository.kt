@@ -1,17 +1,21 @@
 package io.jeiel85.dockmode.data.settings
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.jeiel85.dockmode.domain.model.ClockStyle
 import io.jeiel85.dockmode.domain.model.DockModeSettings
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 private val Context.dockModeDataStore: DataStore<Preferences> by preferencesDataStore(name = "dockmode_settings")
 
@@ -27,7 +31,16 @@ class SettingsRepository(private val context: Context) {
         val SensorSensitivityLux = intPreferencesKey("sensor_sensitivity_lux")
     }
 
-    val settings: Flow<DockModeSettings> = context.dockModeDataStore.data.map { prefs ->
+    // A read failure (I/O error, corrupted file) must not crash the screens collecting settings;
+    // fall back to defaults for this read and keep the stored file untouched.
+    val settings: Flow<DockModeSettings> = context.dockModeDataStore.data.catch { error ->
+        if (error is IOException) {
+            Log.w(TAG, "Failed to read settings, using defaults", error)
+            emit(emptyPreferences())
+        } else {
+            throw error
+        }
+    }.map { prefs ->
         DockModeSettings(
             clockStyle = prefs[Keys.ClockStyleKey]?.toClockStyle() ?: ClockStyle.Minimal,
             selectedThemeId = prefs[Keys.SelectedThemeIdKey] ?: "midnight_glass",
@@ -70,6 +83,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setKeepScreenOn(enabled: Boolean) {
         context.dockModeDataStore.edit { it[Keys.KeepScreenOn] = enabled }
+    }
+
+    private companion object {
+        const val TAG = "SettingsRepository"
     }
 
     private fun String.toClockStyle(): ClockStyle =

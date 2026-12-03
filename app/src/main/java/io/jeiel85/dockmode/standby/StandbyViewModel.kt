@@ -1,5 +1,6 @@
 package io.jeiel85.dockmode.standby
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -9,9 +10,11 @@ import io.jeiel85.dockmode.data.calendar.CalendarRepository
 import io.jeiel85.dockmode.data.gallery.GalleryRepository
 import io.jeiel85.dockmode.data.sensor.LightSensorRepository
 import io.jeiel85.dockmode.data.settings.SettingsRepository
+import io.jeiel85.dockmode.domain.model.CalendarEventSummary
 import io.jeiel85.dockmode.domain.model.CalendarPermissionState
 import io.jeiel85.dockmode.domain.model.ClockStyle
 import io.jeiel85.dockmode.util.CalendarFilters
+import io.jeiel85.dockmode.util.CalendarRefreshPolicy
 import io.jeiel85.dockmode.util.TickerFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +35,12 @@ class StandbyViewModel(
     private val _uiState = MutableStateFlow(StandbyUiState())
     val uiState: StateFlow<StandbyUiState> = _uiState.asStateFlow()
 
+    // Events of the loaded local day; null while no calendar data is available.
+    private var calendarEvents: List<CalendarEventSummary>? = null
+    private var lastCalendarLoadMillis: Long? = null
+    private var lastCalendarLoadDayStart: Long? = null
+    private var calendarLoadInFlight = false
+
     init {
         combine(
             TickerFlow.seconds(),
@@ -41,7 +50,10 @@ class StandbyViewModel(
         ) { now, charging, settings, lux ->
             val isNightActive = settings.autoNightModeByLightSensor &&
                 lux <= settings.lightSensorSensitivityLux
+            val events = calendarEvents
             _uiState.value.copy(
+                todayEvents = events?.let { CalendarFilters.todayEvents(it, now) } ?: _uiState.value.todayEvents,
+                nextEvent = if (events != null) CalendarFilters.nextEvent(events, now) else _uiState.value.nextEvent,
                 nowMillis = now,
                 chargingState = charging,
                 clockStyle = settings.clockStyle,
@@ -52,6 +64,7 @@ class StandbyViewModel(
             )
         }.onEach { state ->
             _uiState.value = state
+            refreshCalendarIfStale(state.nowMillis)
         }.launchIn(viewModelScope)
 
         refreshCalendar()
@@ -85,39 +98,67 @@ class StandbyViewModel(
         }
     }
 
+    private fun refreshCalendarIfStale(nowMillis: Long) {
+        if (calendarLoadInFlight) return
+        if (CalendarRefreshPolicy.shouldReload(nowMillis, lastCalendarLoadMillis, lastCalendarLoadDayStart)) {
+            refreshCalendar()
+        }
+    }
+
     fun refreshCalendar() {
+        val requestedAt = System.currentTimeMillis()
+        calendarLoadInFlight = true
+        lastCalendarLoadMillis = requestedAt
+        lastCalendarLoadDayStart = CalendarFilters.localDayStart(requestedAt)
         viewModelScope.launch {
-            if (!calendarRepository.hasReadPermission()) {
-                _uiState.value = _uiState.value.copy(
-                    calendarPermissionState = CalendarPermissionState.NotRequested,
-                    todayEvents = emptyList(),
-                    nextEvent = null,
-                    calendarLoadFailed = false,
-                    isLoadingEvents = false,
-                )
-                return@launch
-            }
-            _uiState.value = _uiState.value.copy(isLoadingEvents = true)
-            val result = calendarRepository.loadTodayEvents()
-            val now = System.currentTimeMillis()
-            result.onSuccess { events ->
-                val today = CalendarFilters.todayEvents(events, now)
-                val next = CalendarFilters.nextEvent(events, now)
-                _uiState.value = _uiState.value.copy(
-                    calendarPermissionState = CalendarPermissionState.Granted,
-                    todayEvents = today,
-                    nextEvent = next,
-                    calendarLoadFailed = false,
-                    isLoadingEvents = false,
-                )
-            }.onFailure {
-                _uiState.value = _uiState.value.copy(
-                    calendarPermissionState = CalendarPermissionState.Granted,
-                    calendarLoadFailed = true,
-                    isLoadingEvents = false,
-                )
+            try {
+                loadCalendar(requestedAt)
+            } finally {
+                calendarLoadInFlight = false
             }
         }
+    }
+
+    private suspend fun loadCalendar(requestedAt: Long) {
+        if (!calendarRepository.hasReadPermission()) {
+            calendarEvents = null
+            _uiState.value = _uiState.value.copy(
+                calendarPermissionState = CalendarPermissionState.NotRequested,
+                todayEvents = emptyList(),
+                nextEvent = null,
+                calendarLoadFailed = false,
+                isLoadingEvents = false,
+            )
+            return
+        }
+        _uiState.value = _uiState.value.copy(isLoadingEvents = true)
+        val result = calendarRepository.loadTodayEvents(requestedAt)
+        val now = System.currentTimeMillis()
+        result.onSuccess { events ->
+            calendarEvents = events
+            _uiState.value = _uiState.value.copy(
+                calendarPermissionState = CalendarPermissionState.Granted,
+                todayEvents = CalendarFilters.todayEvents(events, now),
+                nextEvent = CalendarFilters.nextEvent(events, now),
+                calendarLoadFailed = false,
+                isLoadingEvents = false,
+            )
+        }.onFailure { error ->
+            Log.w(TAG, "Failed to load calendar events", error)
+            // Do not keep showing a previous day's agenda when the reload fails.
+            calendarEvents = null
+            _uiState.value = _uiState.value.copy(
+                calendarPermissionState = CalendarPermissionState.Granted,
+                todayEvents = emptyList(),
+                nextEvent = null,
+                calendarLoadFailed = true,
+                isLoadingEvents = false,
+            )
+        }
+    }
+
+    private companion object {
+        const val TAG = "StandbyViewModel"
     }
 
     class Factory(private val container: AppContainer) : ViewModelProvider.Factory {

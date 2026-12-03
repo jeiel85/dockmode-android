@@ -1,5 +1,17 @@
 # HISTORY.md
 
+## 2026-12-03 (캘린더 표시 결함 및 설정 읽기 크래시 수정)
+
+- 작업: 오늘 일정 조회·갱신 결함과 설정 읽기 실패 크래시를 수정함.
+- 주요 변경 사항:
+  - 갱신: `data/calendar/CalendarRepository.kt` (`Events` → `Instances` 조회, 종일 일정은 UTC 날짜 기준으로 오늘 여부 판정)
+  - 갱신: `util/CalendarFilters.kt` (`localDayStart`, `occursOnLocalDay` 추가)
+  - 신규: `util/CalendarRefreshPolicy.kt` (자정·시간대 변경·15분 경과 시 재조회 판정)
+  - 갱신: `standby/StandbyViewModel.kt` (매 초 오늘/다음 일정 재계산, 필요 시 재조회, 실패 로그 기록)
+  - 갱신: `data/settings/SettingsRepository.kt` (DataStore `IOException` 시 기본값으로 대체)
+- 검증: 로컬 가용 램 부족(약 160MB)으로 Gradle 미실행, GitHub Actions(`ktlintCheck detekt testDebugUnitTest assembleDebug`)로 검증
+- 후속 작업: 시계 위젯이 시스템 12/24시간 설정을 따르지 않음(항상 `HH:mm`) — 제품 결정 필요
+
 ## 2026-05-26 (v1.3.0 정식 통합 릴리즈)
 
 - 작업: DockMode 대규모 디자인 리뉴얼, 8종 프리셋, 6종 테마, 로컬 갤러리/조도 센서 자동 야간 모드 및 태블릿 최적화(Milestone 7, 8, 9)를 통합 반영한 v1.3.0 정식 릴리즈 배포를 완료함.
