@@ -40,7 +40,7 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
       </div>
       <div class="feature">
         <strong>오늘 일정 한눈에</strong>
-        <p>사용자가 허용한 경우 Android Calendar Provider에서 오늘 일정과 다음 일정을 읽습니다.</p>
+        <p>사용자가 허용한 경우 Android Calendar Provider에서 오늘 일정을 읽어 표시합니다.</p>
       </div>
       <div class="feature">
         <strong>스크린세이버 모드</strong>
@@ -71,7 +71,7 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
         <img src="{{ '/screenshots/03-standby-minimal.png' | relative_url }}" alt="DockMode 미니멀 대기 화면">
         <img src="{{ '/screenshots/04-standby-digital.png' | relative_url }}" alt="DockMode 디지털 대기 화면">
         <img src="{{ '/screenshots/05-standby-calendar.png' | relative_url }}" alt="DockMode 캘린더 중심 대기 화면">
-        <p class="shot-caption">대기 화면 3종: 야간 미니멀, 디지털 패널, 캘린더 중심 레이아웃.</p>
+        <p class="shot-caption">대기 화면 8종 가운데 3종(이전 버전 캡처): 미니멀, 디지털, 캘린더 중심 레이아웃.</p>
       </div>
     </div>
   </section>
@@ -80,9 +80,9 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
     <div class="section">
       <h2>권한은 작게, 화면은 분명하게</h2>
       <p class="lead">
-        DockMode는 캘린더 표시를 켤 때만 <code>READ_CALENDAR</code> 권한을 요청합니다. 일정 제목과 시간은 화면 표시
-        목적의 메모리 상태로만 사용하고, 외부 서버로 전송하지 않습니다. 네트워크 권한, 광고 SDK, 분석 SDK,
-        crash reporting SDK는 현재 범위에 포함하지 않습니다.
+        DockMode는 캘린더 연동을 켤 때만 <code>READ_CALENDAR</code> 권한을, 포토 프레임 스타일에서 사진 접근을 허용할 때만
+        사진 권한(<code>READ_MEDIA_IMAGES</code>)을 요청합니다. 일정과 사진은 화면 표시에만 사용하고, 따로 저장하거나
+        외부 서버로 전송하지 않습니다. 네트워크 권한, 광고 SDK, 분석 SDK, crash reporting SDK는 현재 범위에 포함하지 않습니다.
       </p>
       <div class="actions">
         <a class="button primary" href="{{ '/privacy/' | relative_url }}">개인정보 처리방침 열기</a>

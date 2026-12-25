@@ -1,5 +1,6 @@
 package io.jeiel85.dockmode.standby.widgets
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -51,7 +52,11 @@ import io.jeiel85.dockmode.domain.model.CalendarEventSummary
 import io.jeiel85.dockmode.domain.model.CalendarPermissionState
 import io.jeiel85.dockmode.domain.model.ChargingState
 import io.jeiel85.dockmode.domain.model.StandbyThemePreset
+import io.jeiel85.dockmode.util.BatteryGauge
+import io.jeiel85.dockmode.util.CalendarPanel
+import io.jeiel85.dockmode.util.CalendarPanelState
 import io.jeiel85.dockmode.util.Formatters
+import io.jeiel85.dockmode.util.GalleryPermissionPrompt
 import java.util.Locale
 
 @Composable
@@ -103,17 +108,25 @@ fun DateWidget(
     )
 }
 
+@StringRes
+private fun ChargingState.labelRes(): Int = when (this) {
+    ChargingState.Charging -> R.string.standby_charging
+    ChargingState.Full -> R.string.standby_full
+    ChargingState.Discharging -> R.string.standby_discharging
+    ChargingState.Unknown -> R.string.standby_unknown
+}
+
 @Composable
 fun BatteryWidget(
     chargingState: ChargingState,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
 ) {
-    val (labelRes, iconColor) = when (chargingState) {
-        ChargingState.Charging -> R.string.standby_charging to Color(0xFF60A5FA)
-        ChargingState.Full -> R.string.standby_full to Color(0xFF10B981)
-        ChargingState.Discharging -> R.string.standby_discharging to theme.secondaryTextColor
-        ChargingState.Unknown -> R.string.standby_unknown to theme.secondaryTextColor
+    val labelRes = chargingState.labelRes()
+    val iconColor = when (chargingState) {
+        ChargingState.Charging -> Color(0xFF60A5FA)
+        ChargingState.Full -> Color(0xFF10B981)
+        ChargingState.Discharging, ChargingState.Unknown -> theme.secondaryTextColor
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "battery_pulse")
@@ -159,6 +172,7 @@ fun BatteryWidget(
 @Composable
 fun BatteryCircleWidget(
     chargingState: ChargingState,
+    levelPercent: Int?,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
 ) {
@@ -196,13 +210,7 @@ fun BatteryCircleWidget(
             drawArc(
                 color = color,
                 startAngle = -90f,
-                sweepAngle = if (isFull) {
-                    360f
-                } else if (isCharging) {
-                    280f
-                } else {
-                    180f
-                },
+                sweepAngle = BatteryGauge.sweepAngle(levelPercent, chargingState),
                 useCenter = false,
                 style = Stroke(width = if (isCharging) strokeWidthState else 6f),
             )
@@ -220,12 +228,10 @@ fun BatteryCircleWidget(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = if (isFull) {
-                    "100%"
-                } else if (isCharging) {
-                    "Charging"
+                text = if (levelPercent != null) {
+                    stringResource(id = R.string.standby_battery_percent, levelPercent)
                 } else {
-                    "Battery"
+                    stringResource(id = chargingState.labelRes())
                 },
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = FontWeight.Bold,
@@ -239,14 +245,23 @@ fun BatteryCircleWidget(
 @Composable
 fun CalendarPreviewWidget(
     todayEvents: List<CalendarEventSummary>,
-    @Suppress("UNUSED_PARAMETER") nextEvent: CalendarEventSummary?,
     showCalendar: Boolean,
     permissionState: CalendarPermissionState,
+    isLoading: Boolean,
+    loadFailed: Boolean,
     locale: Locale,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
     maxEvents: Int = 3,
 ) {
+    val panelState = CalendarPanel.resolve(
+        showCalendar = showCalendar,
+        permissionState = permissionState,
+        isLoading = isLoading,
+        loadFailed = loadFailed,
+        hasEvents = todayEvents.isNotEmpty(),
+    )
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -258,105 +273,90 @@ fun CalendarPreviewWidget(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Today's Schedule",
+                text = stringResource(id = R.string.standby_today_label),
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.ExtraBold,
                     color = theme.accentColor,
                 ),
             )
 
-            if (!showCalendar) {
-                Text(
-                    text = "Calendar display is off in Settings",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.secondaryTextColor.copy(alpha = 0.6f),
-                )
-                return@Column
-            }
-
-            when (permissionState) {
-                CalendarPermissionState.Granted -> {
-                    if (todayEvents.isEmpty()) {
-                        Text(
-                            text = stringResource(id = R.string.standby_no_events),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = theme.secondaryTextColor.copy(alpha = 0.7f),
-                        )
-                    } else {
-                        todayEvents.take(maxEvents).forEach { event ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(theme.textColor.copy(alpha = 0.03f))
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = event.title.ifBlank { "—" },
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = theme.textColor,
-                                    maxLines = 1,
-                                    modifier = Modifier.weight(1.2f),
-                                )
-                                Text(
-                                    text = if (event.allDay) {
-                                        stringResource(id = R.string.standby_all_day_event)
-                                    } else {
-                                        Formatters.formatTime(event.startsAtMillis, locale)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = FontFamily.Monospace,
-                                        color = theme.secondaryTextColor,
-                                    ),
-                                    modifier = Modifier.weight(0.8f),
-                                    textAlign = TextAlign.End,
-                                )
-                            }
-                        }
-                    }
+            when (panelState) {
+                CalendarPanelState.Events -> todayEvents.take(maxEvents).forEach { event ->
+                    CalendarEventRow(event = event, locale = locale, theme = theme)
                 }
-                CalendarPermissionState.Unknown -> {
-                    Text(
-                        text = stringResource(id = R.string.standby_calendar_permission_loading),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = theme.secondaryTextColor.copy(alpha = 0.6f),
+                CalendarPanelState.PermissionRequired -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = theme.secondaryTextColor,
+                        modifier = Modifier.size(14.dp),
                     )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    CalendarPanelMessage(R.string.standby_calendar_permission_required, theme)
                 }
-                else -> {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Lock,
-                                contentDescription = null,
-                                tint = theme.secondaryTextColor,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Calendar off",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = theme.textColor,
-                            )
-                        }
-                        Text(
-                            text = "Enable calendar display in Settings to sync events.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = theme.secondaryTextColor.copy(alpha = 0.7f),
-                        )
-                    }
-                }
+                CalendarPanelState.DisplayOff -> CalendarPanelMessage(R.string.standby_calendar_display_off, theme)
+                CalendarPanelState.Loading -> CalendarPanelMessage(R.string.standby_calendar_permission_loading, theme)
+                CalendarPanelState.LoadFailed -> CalendarPanelMessage(R.string.standby_calendar_load_error, theme)
+                CalendarPanelState.Empty -> CalendarPanelMessage(R.string.standby_no_events, theme)
             }
         }
     }
 }
 
 @Composable
+private fun CalendarPanelMessage(
+    @StringRes messageRes: Int,
+    theme: StandbyThemePreset,
+) {
+    Text(
+        text = stringResource(id = messageRes),
+        style = MaterialTheme.typography.bodyMedium,
+        color = theme.secondaryTextColor.copy(alpha = 0.7f),
+    )
+}
+
+@Composable
+private fun CalendarEventRow(
+    event: CalendarEventSummary,
+    locale: Locale,
+    theme: StandbyThemePreset,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(theme.textColor.copy(alpha = 0.03f))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = event.title.ifBlank { "—" },
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            color = theme.textColor,
+            maxLines = 1,
+            modifier = Modifier.weight(1.2f),
+        )
+        Text(
+            text = if (event.allDay) {
+                stringResource(id = R.string.standby_all_day_event)
+            } else {
+                Formatters.formatTime(event.startsAtMillis, locale)
+            },
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontFamily = FontFamily.Monospace,
+                color = theme.secondaryTextColor,
+            ),
+            modifier = Modifier.weight(0.8f),
+            textAlign = TextAlign.End,
+        )
+    }
+}
+
+@Composable
 fun PhotoFrameEmptyWidget(
     hasPermission: Boolean,
+    permissionPrompt: GalleryPermissionPrompt,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
 ) {
@@ -379,7 +379,11 @@ fun PhotoFrameEmptyWidget(
     val descRes = if (hasPermission) {
         R.string.standby_photo_frame_empty_desc
     } else {
-        R.string.standby_photo_frame_permission_desc
+        when (permissionPrompt) {
+            GalleryPermissionPrompt.TapToAllow -> R.string.standby_photo_frame_permission_desc
+            GalleryPermissionPrompt.OpenSystemSettings -> R.string.standby_photo_frame_permission_desc_denied
+            GalleryPermissionPrompt.StartFromApp -> R.string.standby_photo_frame_permission_desc_screen_saver
+        }
     }
 
     Box(

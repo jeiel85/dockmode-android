@@ -1,0 +1,24 @@
+<ko-KR>
+스크린세이버 오류와 적용되지 않던 설정을 고친 업데이트입니다.
+
+· 스크린세이버 시작 시 종료되던 문제 수정, 화면을 누르면 닫힘
+· '화면 켜짐 유지' 설정이 실제로 적용됨
+· 효과가 없던 '야간 저휘도 모드' 스위치 제거
+· 배터리 도크가 실제 배터리 잔량 표시
+· 디지털 시계 스타일에 초 표시
+· 일정을 불러오지 못하면 안내 표시
+· 한국어 화면의 영어 문구 수정
+· 포토 프레임 권한 안내와 안정성 개선
+</ko-KR>
+<en-US>
+Fixes for the screen saver and for settings that had no effect.
+
+· Fixed the screen saver closing on start; tap the screen to dismiss it
+· "Keep screen on" now takes effect
+· Removed the "Night low-brightness mode" switch, which did nothing
+· Battery Dock shows the real battery level
+· Digital Clock style shows seconds
+· Shows a message when events cannot be loaded
+· Fixed English text in the Korean UI
+· Clearer Photo Frame permission guidance and stability fixes
+</en-US>

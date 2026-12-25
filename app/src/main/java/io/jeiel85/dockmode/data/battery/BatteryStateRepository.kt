@@ -5,24 +5,30 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import io.jeiel85.dockmode.domain.model.BatteryStatus
 import io.jeiel85.dockmode.domain.model.ChargingState
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlin.math.roundToInt
 
 class BatteryStateRepository(private val context: Context) {
-    fun observeChargingState(): Flow<ChargingState> = callbackFlow {
+    fun observeBatteryStatus(): Flow<BatteryStatus> = callbackFlow {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
-                trySend(intent.toChargingState())
+                trySend(intent.toBatteryStatus())
             }
         }
         val sticky = context.registerReceiver(receiver, filter)
-        trySend(sticky.toChargingState())
+        trySend(sticky.toBatteryStatus())
         awaitClose { runCatching { context.unregisterReceiver(receiver) } }
     }.distinctUntilChanged()
+
+    fun observeChargingState(): Flow<ChargingState> =
+        observeBatteryStatus().map { it.chargingState }.distinctUntilChanged()
 
     fun currentChargingState(): ChargingState {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
@@ -37,6 +43,17 @@ internal fun Intent?.toChargingState(): ChargingState {
     return BatteryStatusMapper.map(status)
 }
 
+internal fun Intent?.toBatteryStatus(): BatteryStatus {
+    if (this == null) return BatteryStatus()
+    return BatteryStatus(
+        chargingState = toChargingState(),
+        levelPercent = BatteryLevelMapper.percent(
+            level = getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
+            scale = getIntExtra(BatteryManager.EXTRA_SCALE, -1),
+        ),
+    )
+}
+
 internal object BatteryStatusMapper {
     fun map(status: Int): ChargingState = when (status) {
         BatteryManager.BATTERY_STATUS_CHARGING -> ChargingState.Charging
@@ -45,5 +62,13 @@ internal object BatteryStatusMapper {
         BatteryManager.BATTERY_STATUS_NOT_CHARGING,
         -> ChargingState.Discharging
         else -> ChargingState.Unknown
+    }
+}
+
+internal object BatteryLevelMapper {
+    // EXTRA_LEVEL is relative to EXTRA_SCALE; both are -1 when the broadcast carries no level.
+    fun percent(level: Int, scale: Int): Int? {
+        if (level < 0 || scale <= 0) return null
+        return (level * 100f / scale).roundToInt().coerceIn(0, 100)
     }
 }

@@ -24,7 +24,6 @@ class SettingsRepository(private val context: Context) {
         val ClockStyleKey = stringPreferencesKey("clock_style")
         val SelectedThemeIdKey = stringPreferencesKey("selected_theme_id")
         val ShowCalendar = booleanPreferencesKey("show_calendar")
-        val NightMode = booleanPreferencesKey("night_mode")
         val BurnInGuard = booleanPreferencesKey("burn_in_guard")
         val KeepScreenOn = booleanPreferencesKey("keep_screen_on")
         val AutoNightModeBySensor = booleanPreferencesKey("auto_night_mode_by_sensor")
@@ -45,7 +44,6 @@ class SettingsRepository(private val context: Context) {
             clockStyle = prefs[Keys.ClockStyleKey]?.toClockStyle() ?: ClockStyle.Minimal,
             selectedThemeId = prefs[Keys.SelectedThemeIdKey] ?: "midnight_glass",
             showCalendar = prefs[Keys.ShowCalendar] ?: true,
-            nightMode = prefs[Keys.NightMode] ?: true,
             burnInGuard = prefs[Keys.BurnInGuard] ?: true,
             keepScreenOn = prefs[Keys.KeepScreenOn] ?: true,
             autoNightModeByLightSensor = prefs[Keys.AutoNightModeBySensor] ?: false,
@@ -71,10 +69,6 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setShowCalendar(enabled: Boolean) {
         context.dockModeDataStore.edit { it[Keys.ShowCalendar] = enabled }
-    }
-
-    suspend fun setNightMode(enabled: Boolean) {
-        context.dockModeDataStore.edit { it[Keys.NightMode] = enabled }
     }
 
     suspend fun setBurnInGuard(enabled: Boolean) {

@@ -31,8 +31,6 @@ class SettingsViewModel(
 
     fun setShowCalendar(enabled: Boolean) = viewModelScope.launch { repository.setShowCalendar(enabled) }
 
-    fun setNightMode(enabled: Boolean) = viewModelScope.launch { repository.setNightMode(enabled) }
-
     fun setBurnInGuard(enabled: Boolean) = viewModelScope.launch { repository.setBurnInGuard(enabled) }
 
     fun setKeepScreenOn(enabled: Boolean) = viewModelScope.launch { repository.setKeepScreenOn(enabled) }

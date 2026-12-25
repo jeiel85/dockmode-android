@@ -19,17 +19,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import io.jeiel85.dockmode.R
 import io.jeiel85.dockmode.domain.model.StandbyThemePreset
 import io.jeiel85.dockmode.standby.StandbyUiState
 import io.jeiel85.dockmode.standby.widgets.BatteryCircleWidget
@@ -38,6 +41,7 @@ import io.jeiel85.dockmode.standby.widgets.CalendarPreviewWidget
 import io.jeiel85.dockmode.standby.widgets.DateWidget
 import io.jeiel85.dockmode.standby.widgets.PhotoFrameEmptyWidget
 import io.jeiel85.dockmode.standby.widgets.TimeWidget
+import io.jeiel85.dockmode.util.GalleryPermissionPrompt
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -75,6 +79,44 @@ fun MinimalClockPreset(
 }
 
 @Composable
+fun DigitalClockPreset(
+    state: StandbyUiState,
+    theme: StandbyThemePreset,
+    locale: Locale,
+    modifier: Modifier = Modifier,
+) {
+    val configuration = LocalConfiguration.current
+    // "HH:mm:ss" is three characters wider than the other clocks; keep it on one line on narrow screens.
+    val timeFontSize = if (configuration.screenWidthDp >= 480) 88.sp else 56.sp
+
+    Column(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        TimeWidget(
+            nowMillis = state.nowMillis,
+            theme = theme,
+            locale = locale,
+            fontSize = timeFontSize,
+            showSeconds = true,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        DateWidget(
+            nowMillis = state.nowMillis,
+            theme = theme,
+            locale = locale,
+            fontSize = 18.sp,
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        BatteryWidget(
+            chargingState = state.chargingState,
+            theme = theme,
+        )
+    }
+}
+
+@Composable
 fun WarmBedsidePreset(
     state: StandbyUiState,
     theme: StandbyThemePreset,
@@ -94,7 +136,7 @@ fun WarmBedsidePreset(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Warm Bedside Light",
+            text = stringResource(id = R.string.standby_warm_bedside_caption),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Bold,
                 color = theme.secondaryTextColor,
@@ -197,9 +239,10 @@ fun SplitDashboardPreset(
         ) {
             CalendarPreviewWidget(
                 todayEvents = state.todayEvents,
-                nextEvent = state.nextEvent,
                 showCalendar = state.showCalendar,
                 permissionState = state.calendarPermissionState,
+                isLoading = state.isLoadingEvents,
+                loadFailed = state.calendarLoadFailed,
                 locale = locale,
                 theme = theme,
             )
@@ -265,9 +308,10 @@ fun CalendarBoardPreset(
         ) {
             CalendarPreviewWidget(
                 todayEvents = state.todayEvents,
-                nextEvent = state.nextEvent,
                 showCalendar = state.showCalendar,
                 permissionState = state.calendarPermissionState,
+                isLoading = state.isLoadingEvents,
+                loadFailed = state.calendarLoadFailed,
                 locale = locale,
                 theme = theme,
                 maxEvents = if (isTablet) 5 else 4,
@@ -315,6 +359,7 @@ fun BatteryDockPreset(
 
         BatteryCircleWidget(
             chargingState = state.chargingState,
+            levelPercent = state.batteryLevelPercent,
             theme = theme,
             modifier = if (isTablet) Modifier.padding(16.dp) else Modifier,
         )
@@ -326,11 +371,14 @@ fun PhotoFramePreset(
     state: StandbyUiState,
     theme: StandbyThemePreset,
     locale: Locale,
+    galleryPermissionPrompt: GalleryPermissionPrompt,
     modifier: Modifier = Modifier,
 ) {
     var currentImageIndex by remember { mutableStateOf(0) }
 
     val hasImages = state.localGalleryImages.isNotEmpty()
+    // The slideshow loop outlives list updates, so it must read the latest list, not the first one.
+    val currentImages by rememberUpdatedState(state.localGalleryImages)
 
     LaunchedEffect(state.localGalleryImages) {
         if (state.localGalleryImages.isNotEmpty()) {
@@ -342,7 +390,7 @@ fun PhotoFramePreset(
         if (hasImages) {
             while (true) {
                 delay(10000L) // 10초 주기로 순환
-                currentImageIndex = (currentImageIndex + 1) % state.localGalleryImages.size
+                currentImageIndex = (currentImageIndex + 1) % currentImages.size.coerceAtLeast(1)
             }
         }
     }
@@ -352,7 +400,9 @@ fun PhotoFramePreset(
         contentAlignment = Alignment.Center,
     ) {
         if (hasImages) {
-            val currentImageUrl = state.localGalleryImages[currentImageIndex]
+            // The list can shrink (photos deleted, refresh) before the index is reset.
+            val currentImageUrl = state.localGalleryImages.getOrNull(currentImageIndex)
+                ?: state.localGalleryImages.first()
             Crossfade(
                 targetState = currentImageUrl,
                 animationSpec = androidx.compose.animation.core.tween(1000),
@@ -360,7 +410,7 @@ fun PhotoFramePreset(
             ) { url ->
                 AsyncImage(
                     model = url,
-                    contentDescription = "Photo slide",
+                    contentDescription = stringResource(id = R.string.standby_photo_slide_description),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -368,6 +418,7 @@ fun PhotoFramePreset(
         } else {
             PhotoFrameEmptyWidget(
                 hasPermission = state.galleryPermissionState,
+                permissionPrompt = galleryPermissionPrompt,
                 theme = theme,
             )
         }
@@ -392,16 +443,13 @@ fun PhotoFramePreset(
                     locale = locale,
                     fontSize = 24.sp,
                 )
-                val isKo = locale.language == "ko"
-                val subtitle = if (hasImages) {
-                    if (isKo) "포토 프레임 (슬라이드 쇼)" else "Photo Frame (Slide Show)"
-                } else if (state.galleryPermissionState) {
-                    if (isKo) "포토 프레임" else "Photo Frame"
-                } else {
-                    if (isKo) "포토 프레임 (권한 필요)" else "Photo Frame (Permission Required)"
+                val subtitleRes = when {
+                    hasImages -> R.string.standby_photo_frame_subtitle_slideshow
+                    state.galleryPermissionState -> R.string.standby_photo_frame_subtitle_empty
+                    else -> R.string.standby_photo_frame_subtitle_permission
                 }
                 Text(
-                    text = subtitle,
+                    text = stringResource(id = subtitleRes),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = theme.textColor.copy(alpha = 0.8f),
                 )

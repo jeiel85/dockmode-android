@@ -16,12 +16,19 @@ import io.jeiel85.dockmode.domain.model.ClockStyle
 import io.jeiel85.dockmode.util.CalendarFilters
 import io.jeiel85.dockmode.util.CalendarRefreshPolicy
 import io.jeiel85.dockmode.util.TickerFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 
 class StandbyViewModel(
@@ -44,10 +51,10 @@ class StandbyViewModel(
     init {
         combine(
             TickerFlow.seconds(),
-            batteryStateRepository.observeChargingState(),
+            batteryStateRepository.observeBatteryStatus(),
             settingsRepository.settings,
-            lightSensorRepository.observeLightSensor(),
-        ) { now, charging, settings, lux ->
+            observeAmbientLux(),
+        ) { now, battery, settings, lux ->
             val isNightActive = settings.autoNightModeByLightSensor &&
                 lux <= settings.lightSensorSensitivityLux
             val events = calendarEvents
@@ -55,11 +62,13 @@ class StandbyViewModel(
                 todayEvents = events?.let { CalendarFilters.todayEvents(it, now) } ?: _uiState.value.todayEvents,
                 nextEvent = if (events != null) CalendarFilters.nextEvent(events, now) else _uiState.value.nextEvent,
                 nowMillis = now,
-                chargingState = charging,
+                chargingState = battery.chargingState,
+                batteryLevelPercent = battery.levelPercent,
                 clockStyle = settings.clockStyle,
                 selectedThemeId = settings.selectedThemeId,
                 showCalendar = settings.showCalendar,
                 burnInGuard = settings.burnInGuard,
+                keepScreenOn = settings.keepScreenOn,
                 nightModeActiveBySensor = isNightActive,
             )
         }.onEach { state ->
@@ -70,6 +79,20 @@ class StandbyViewModel(
         refreshCalendar()
         refreshGalleryPhotos()
     }
+
+    // The light sensor is only listened to while the automatic night mode is switched on. The start value
+    // keeps the clock running on devices whose sensor does not report until the light level changes.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeAmbientLux(): Flow<Float> = settingsRepository.settings
+        .map { it.autoNightModeByLightSensor }
+        .distinctUntilChanged()
+        .flatMapLatest { enabled ->
+            if (enabled) {
+                lightSensorRepository.observeLightSensor().onStart { emit(BRIGHT_LUX) }
+            } else {
+                flowOf(BRIGHT_LUX)
+            }
+        }
 
     fun setClockStyle(style: ClockStyle) {
         viewModelScope.launch {
@@ -159,6 +182,7 @@ class StandbyViewModel(
 
     private companion object {
         const val TAG = "StandbyViewModel"
+        const val BRIGHT_LUX = 999f
     }
 
     class Factory(private val container: AppContainer) : ViewModelProvider.Factory {

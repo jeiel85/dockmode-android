@@ -1,5 +1,27 @@
 # HISTORY.md
 
+## 2026-12-26 (v1.3.2 릴리즈 준비: 완성도 점검 결함 수정)
+
+- 작업: 완성도 점검에서 나온 결함(스크린세이버 크래시, 적용되지 않는 설정, 가짜 수치, 영어 고정 문구, 실제와 다른 문서)을 고치고 버전을 v1.3.2로 올림. 태그·GitHub Release·Play 업로드는 하지 않음(PR 머지 뒤 별도 진행).
+- 주요 변경 사항:
+  - 갱신: `standby/StandbyRoute.kt`, `StandbyScreen.kt`, `StandbyDreamService.kt`, `StandbyActivity.kt` (권한 런처를 Activity 경로로 분리, 스크린세이버는 `wakeUp()`으로 종료, '화면 켜짐 유지'를 `View.keepScreenOn`으로 적용, 무조건 걸던 `FLAG_KEEP_SCREEN_ON` 제거)
+  - 갱신: `data/settings/SettingsRepository.kt`, `domain/model/DockModeSettings.kt`, `settings/SettingsViewModel.kt`, `settings/SettingsScreen.kt` ('야간 저휘도 모드' 제거, 문자열 리소스 사용, ADR-013)
+  - 신규: `domain/model/BatteryStatus.kt`, `util/BatteryGauge.kt` / 갱신: `data/battery/BatteryStateRepository.kt` (배터리 잔량 읽기)
+  - 신규: `util/CalendarPanel.kt` / 갱신: `standby/widgets/StandbyWidgets.kt`, `standby/presets/StandbyPresetLayouts.kt` (일정 패널 상태 표시, `DigitalClockPreset` 추가, 포토 프레임 인덱스 보호)
+  - 신규: `util/GalleryPermission.kt` / 갱신: `data/gallery/GalleryRepository.kt` (권한 거부 뒤 탭 동작, 조회 예외 처리)
+  - 갱신: `home/HomeViewModel.kt`, `home/HomeScreen.kt` (ON_RESUME 권한 재확인, 스크린세이버 설정을 열 수 없을 때 안내)
+  - 갱신: `standby/StandbyViewModel.kt` (조도 센서를 자동 야간 모드가 켜졌을 때만 등록), `domain/model/ClockStyle.kt`, `domain/model/StandbyThemePreset.kt`, `standby/theme/StandbyThemeRegistry.kt` (이름을 문자열 리소스로)
+  - 갱신: `res/values/strings.xml`, `res/values-en/strings.xml`
+  - 신규 테스트: `BatteryLevelMapperTest`, `BatteryGaugeTest`, `CalendarPanelTest`, `CalendarPermissionRefreshTest`, `GalleryPermissionTest`
+  - 갱신 문서: `PRIVACY.md`, `docs/privacy.md`, `docs/permission-policy.md`, `play_store/listing/` (긴·짧은 설명, 데이터 보안 양식), `README.md`, `docs/index.md`, `RELEASE.md`, `TASKS.md`, `DECISIONS.md`
+  - 갱신: `app/build.gradle.kts` (`versionCode` 5 → 6, `versionName` "1.3.1" → "1.3.2"), `CHANGELOG.md` / 신규: `docs/releases/v1.3.2.md`, `play_store/release_notes/v1.3.2.txt`
+- 검증: 로컬 Gradle 미실행(가용 램 약 400~700MB), PR의 GitHub Actions(`ktlintCheck detekt`, `testDebugUnitTest`, `assembleDebug`, `assembleRelease bundleRelease`)로 검증. 첫 실행은 detekt `CyclomaticComplexMethod`(StandbyScreen)와 `MaxLineLength`로 실패해 함수 분리와 줄바꿈으로 고침. 실기기·에뮬레이터 미확인
+- 결과: 코드와 문서 수정 완료. 화면 동작은 실기기에서 확인되지 않은 상태
+- 후속 작업:
+  - 실기기 확인: 스크린세이버 시작·탭 종료·좌우 밀기, '화면 켜짐 유지' 끔, 배터리 도크 링, 포토 프레임 권한 흐름, 조도 센서 자동 야간 모드, 디지털 초 표시 배치 (`TASKS.md` Milestone 10)
+  - 포토 프레임 사진 접근 방식 결정(사진 권한 유지 또는 Photo Picker), Play Console 사진·동영상 권한 선언 확인
+  - Play Console 스토어 등록정보 문구 교체, 스크린샷 재캡처
+
 ## 2026-12-25 (v1.3.1 릴리즈 준비: 아이콘 교체, targetSdk 36)
 
 - 작업: 런처 아이콘을 새 그림으로 교체하고, 대상 SDK를 36으로 올리고, 버전을 v1.3.1로 올림. 태그·GitHub Release·Play 업로드는 하지 않음(PR 머지 뒤 별도 진행).
