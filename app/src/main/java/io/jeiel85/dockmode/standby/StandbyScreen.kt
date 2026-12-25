@@ -70,23 +70,7 @@ fun StandbyScreen(
     }
 
     // 3. Dynamic Background rendering (Gradients for Midnight/Aurora)
-    val backgroundModifier = when (theme.id) {
-        "midnight_glass" -> Modifier.background(
-            Brush.radialGradient(
-                colors = listOf(Color(0xFF1E1B4B), theme.backgroundColor),
-                center = Offset(400f, 300f),
-                radius = 1200f,
-            ),
-        )
-        "aurora_gradient" -> Modifier.background(
-            Brush.linearGradient(
-                colors = listOf(Color(0xFF03001E), Color(0xFF7303C0), Color(0xFFEC38BC)),
-                start = Offset(0f, 0f),
-                end = Offset(1000f, 800f),
-            ),
-        )
-        else -> Modifier.background(theme.backgroundColor)
-    }
+    val backgroundModifier = theme.backgroundModifier()
 
     // 4. Gesture Detection (Swipe to change preset, Tap to finish)
     // pointerInput(Unit) keeps its first lambdas, so read the latest values through state holders.
@@ -104,16 +88,12 @@ fun StandbyScreen(
             },
             onDragEnd = {
                 val swipeThreshold = 100f
-                val styles = ClockStyle.values()
-                val currentIndex = styles.indexOf(currentState.clockStyle)
                 if (dragAccumulator > swipeThreshold) {
                     // Swipe Right -> Previous style
-                    val prevIndex = if (currentIndex - 1 < 0) styles.size - 1 else currentIndex - 1
-                    currentOnClockStyleChanged(styles[prevIndex])
+                    currentOnClockStyleChanged(currentState.clockStyle.shifted(-1))
                 } else if (dragAccumulator < -swipeThreshold) {
                     // Swipe Left -> Next style
-                    val nextIndex = (currentIndex + 1) % styles.size
-                    currentOnClockStyleChanged(styles[nextIndex])
+                    currentOnClockStyleChanged(currentState.clockStyle.shifted(1))
                 }
             },
         )
@@ -177,6 +157,30 @@ fun StandbyScreen(
             }
         }
     }
+}
+
+private fun StandbyThemePreset.backgroundModifier(): Modifier = when (id) {
+    "midnight_glass" -> Modifier.background(
+        Brush.radialGradient(
+            colors = listOf(Color(0xFF1E1B4B), backgroundColor),
+            center = Offset(400f, 300f),
+            radius = 1200f,
+        ),
+    )
+    "aurora_gradient" -> Modifier.background(
+        Brush.linearGradient(
+            colors = listOf(Color(0xFF03001E), Color(0xFF7303C0), Color(0xFFEC38BC)),
+            start = Offset(0f, 0f),
+            end = Offset(1000f, 800f),
+        ),
+    )
+    else -> Modifier.background(backgroundColor)
+}
+
+// Style reached by swiping [step] positions through the style list, wrapping around at both ends.
+private fun ClockStyle.shifted(step: Int): ClockStyle {
+    val styles = ClockStyle.values()
+    return styles[(ordinal + step + styles.size) % styles.size]
 }
 
 @Composable

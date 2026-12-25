@@ -231,7 +231,8 @@ private fun ClockStyle.titleRes(): Int = when (this) {
 private fun clockStylePreview(style: ClockStyle, timeHm: String, timeHms: String): String = when (style) {
     ClockStyle.Minimal -> timeHm
     ClockStyle.Digital -> timeHms
-    ClockStyle.CalendarFocus -> "$timeHm · ${stringResource(id = R.string.settings_clock_style_calendar_preview_suffix)}"
+    ClockStyle.CalendarFocus ->
+        "$timeHm · ${stringResource(id = R.string.settings_clock_style_calendar_preview_suffix)}"
     ClockStyle.WarmBedside -> "$timeHm · ${stringResource(id = R.string.clock_style_preview_warm)}"
     ClockStyle.OledNight -> "$timeHm · ${stringResource(id = R.string.clock_style_preview_dim)}"
     ClockStyle.SplitDashboard -> "$timeHm | ${stringResource(id = R.string.clock_style_preview_info)}"
