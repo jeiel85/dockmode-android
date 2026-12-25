@@ -19,6 +19,17 @@ data class HomeUiState(
     val calendarPermissionState: CalendarPermissionState = CalendarPermissionState.Unknown,
 )
 
+/**
+ * Permission state after re-checking the system. A grant or a revoke made outside the app (system
+ * settings) is picked up, while a denial recorded from the permission dialog is kept so the card
+ * keeps offering the matching next step.
+ */
+internal fun CalendarPermissionState.afterRefresh(hasPermission: Boolean): CalendarPermissionState = when {
+    hasPermission -> CalendarPermissionState.Granted
+    this == CalendarPermissionState.Denied || this == CalendarPermissionState.PermanentlyDenied -> this
+    else -> CalendarPermissionState.NotRequested
+}
+
 class HomeViewModel(
     private val batteryStateRepository: BatteryStateRepository,
     private val calendarRepository: CalendarRepository,
@@ -36,11 +47,8 @@ class HomeViewModel(
 
     fun refreshPermissionState() {
         _uiState.value = _uiState.value.copy(
-            calendarPermissionState = if (calendarRepository.hasReadPermission()) {
-                CalendarPermissionState.Granted
-            } else {
-                CalendarPermissionState.NotRequested
-            },
+            calendarPermissionState = _uiState.value.calendarPermissionState
+                .afterRefresh(calendarRepository.hasReadPermission()),
         )
     }
 
