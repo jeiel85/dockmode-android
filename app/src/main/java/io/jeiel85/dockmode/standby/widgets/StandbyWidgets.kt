@@ -357,6 +357,7 @@ fun CalendarPreviewWidget(
 @Composable
 fun PhotoFrameEmptyWidget(
     hasPermission: Boolean,
+    canRequestPermission: Boolean,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
 ) {
@@ -376,10 +377,10 @@ fun PhotoFrameEmptyWidget(
         R.string.standby_photo_frame_permission_title
     }
 
-    val descRes = if (hasPermission) {
-        R.string.standby_photo_frame_empty_desc
-    } else {
-        R.string.standby_photo_frame_permission_desc
+    val descRes = when {
+        hasPermission -> R.string.standby_photo_frame_empty_desc
+        canRequestPermission -> R.string.standby_photo_frame_permission_desc
+        else -> R.string.standby_photo_frame_permission_desc_screen_saver
     }
 
     Box(

@@ -1,6 +1,5 @@
 package io.jeiel85.dockmode.standby
 
-import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -18,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -51,9 +50,10 @@ fun StandbyScreen(
     state: StandbyUiState,
     onClockStyleChanged: (ClockStyle) -> Unit = {},
     @Suppress("UNUSED_PARAMETER") onThemeChanged: (String) -> Unit = {},
-    onTriggerGalleryPermission: () -> Unit = {},
+    onExit: () -> Unit = {},
+    // Null when the host cannot show a permission dialog (the screen saver).
+    onRequestGalleryPermission: (() -> Unit)? = null,
 ) {
-    val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val locale: Locale = configuration.locales.get(0) ?: Locale.getDefault()
 
@@ -88,6 +88,11 @@ fun StandbyScreen(
     }
 
     // 4. Gesture Detection (Swipe to change preset, Tap to finish)
+    // pointerInput(Unit) keeps its first lambdas, so read the latest values through state holders.
+    val currentState by rememberUpdatedState(state)
+    val currentOnClockStyleChanged by rememberUpdatedState(onClockStyleChanged)
+    val currentOnExit by rememberUpdatedState(onExit)
+    val currentOnRequestGalleryPermission by rememberUpdatedState(onRequestGalleryPermission)
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
     val gestureModifier = Modifier.pointerInput(Unit) {
         detectDragGestures(
@@ -99,25 +104,28 @@ fun StandbyScreen(
             onDragEnd = {
                 val swipeThreshold = 100f
                 val styles = ClockStyle.values()
-                val currentIndex = styles.indexOf(state.clockStyle)
+                val currentIndex = styles.indexOf(currentState.clockStyle)
                 if (dragAccumulator > swipeThreshold) {
                     // Swipe Right -> Previous style
                     val prevIndex = if (currentIndex - 1 < 0) styles.size - 1 else currentIndex - 1
-                    onClockStyleChanged(styles[prevIndex])
+                    currentOnClockStyleChanged(styles[prevIndex])
                 } else if (dragAccumulator < -swipeThreshold) {
                     // Swipe Left -> Next style
                     val nextIndex = (currentIndex + 1) % styles.size
-                    onClockStyleChanged(styles[nextIndex])
+                    currentOnClockStyleChanged(styles[nextIndex])
                 }
             },
         )
     }.pointerInput(Unit) {
         detectTapGestures(
             onTap = {
-                if (state.clockStyle == ClockStyle.PhotoFrame && !state.galleryPermissionState) {
-                    onTriggerGalleryPermission()
+                val requestGalleryPermission = currentOnRequestGalleryPermission
+                val needsGalleryPermission = currentState.clockStyle == ClockStyle.PhotoFrame &&
+                    !currentState.galleryPermissionState
+                if (needsGalleryPermission && requestGalleryPermission != null) {
+                    requestGalleryPermission()
                 } else {
-                    (context as? Activity)?.finish()
+                    currentOnExit()
                 }
             },
         )
@@ -141,6 +149,7 @@ fun StandbyScreen(
                 state = state,
                 theme = theme,
                 locale = locale,
+                canRequestGalleryPermission = onRequestGalleryPermission != null,
             )
         }
 
@@ -155,7 +164,7 @@ fun StandbyScreen(
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.08f))
-                    .clickable { (context as? Activity)?.finish() },
+                    .clickable { onExit() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -175,6 +184,7 @@ private fun RenderPreset(
     state: StandbyUiState,
     theme: StandbyThemePreset,
     locale: Locale,
+    canRequestGalleryPermission: Boolean,
 ) {
     when (clockStyle) {
         ClockStyle.Minimal -> MinimalClockPreset(state, theme, locale)
@@ -183,7 +193,7 @@ private fun RenderPreset(
         ClockStyle.SplitDashboard -> SplitDashboardPreset(state, theme, locale)
         ClockStyle.CalendarFocus -> CalendarBoardPreset(state, theme, locale)
         ClockStyle.BatteryDock -> BatteryDockPreset(state, theme, locale)
-        ClockStyle.PhotoFrame -> PhotoFramePreset(state, theme, locale)
+        ClockStyle.PhotoFrame -> PhotoFramePreset(state, theme, locale, canRequestGalleryPermission)
         ClockStyle.Digital -> SplitDashboardPreset(state, theme, locale)
     }
 }

@@ -14,11 +14,35 @@ import io.jeiel85.dockmode.AppContainer
 @Composable
 fun StandbyRoute(
     appContainer: AppContainer,
-    @Suppress("UNUSED_PARAMETER") mode: StandbyLaunchMode = StandbyLaunchMode.Activity,
+    mode: StandbyLaunchMode = StandbyLaunchMode.Activity,
+    onExit: () -> Unit = {},
 ) {
     val viewModel: StandbyViewModel = viewModel(factory = StandbyViewModel.Factory(appContainer))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    LaunchedEffect(Unit) {
+        viewModel.refreshGalleryPhotos()
+    }
+
+    when (mode) {
+        StandbyLaunchMode.Activity -> ActivityStandbyScreen(state = state, viewModel = viewModel, onExit = onExit)
+        // A DreamService has no ActivityResultRegistryOwner, so a permission launcher must not be composed here.
+        StandbyLaunchMode.Dream -> StandbyScreen(
+            state = state,
+            onClockStyleChanged = viewModel::setClockStyle,
+            onThemeChanged = viewModel::setSelectedThemeId,
+            onExit = onExit,
+            onRequestGalleryPermission = null,
+        )
+    }
+}
+
+@Composable
+private fun ActivityStandbyScreen(
+    state: StandbyUiState,
+    viewModel: StandbyViewModel,
+    onExit: () -> Unit,
+) {
     val permissionToRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         Manifest.permission.READ_MEDIA_IMAGES
     } else {
@@ -33,16 +57,11 @@ fun StandbyRoute(
         }
     }
 
-    LaunchedEffect(Unit) {
-        viewModel.refreshGalleryPhotos()
-    }
-
     StandbyScreen(
         state = state,
         onClockStyleChanged = viewModel::setClockStyle,
         onThemeChanged = viewModel::setSelectedThemeId,
-        onTriggerGalleryPermission = {
-            galleryLauncher.launch(permissionToRequest)
-        },
+        onExit = onExit,
+        onRequestGalleryPermission = { galleryLauncher.launch(permissionToRequest) },
     )
 }

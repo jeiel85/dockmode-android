@@ -22,7 +22,7 @@ class StandbyActivity : ComponentActivity() {
         val container = (application as DockModeApplication).container
         setContent {
             DockModeTheme {
-                StandbyRoute(appContainer = container, mode = StandbyLaunchMode.Activity)
+                StandbyRoute(appContainer = container, mode = StandbyLaunchMode.Activity, onExit = { finish() })
             }
         }
     }

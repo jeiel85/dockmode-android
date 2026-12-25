@@ -326,6 +326,7 @@ fun PhotoFramePreset(
     state: StandbyUiState,
     theme: StandbyThemePreset,
     locale: Locale,
+    canRequestGalleryPermission: Boolean,
     modifier: Modifier = Modifier,
 ) {
     var currentImageIndex by remember { mutableStateOf(0) }
@@ -368,6 +369,7 @@ fun PhotoFramePreset(
         } else {
             PhotoFrameEmptyWidget(
                 hasPermission = state.galleryPermissionState,
+                canRequestPermission = canRequestGalleryPermission,
                 theme = theme,
             )
         }

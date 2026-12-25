@@ -53,7 +53,12 @@ class StandbyDreamService :
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 DockModeTheme {
-                    StandbyRoute(appContainer = container, mode = StandbyLaunchMode.Dream)
+                    StandbyRoute(
+                        appContainer = container,
+                        mode = StandbyLaunchMode.Dream,
+                        // A tap ends the screen saver and returns to what was on screen before it.
+                        onExit = { wakeUp() },
+                    )
                 }
             }
         }
