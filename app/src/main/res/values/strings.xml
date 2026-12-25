@@ -30,6 +30,7 @@
     <string name="standby_full">완충</string>
     <string name="standby_discharging">전원 연결 없음</string>
     <string name="standby_unknown">상태 확인 중</string>
+    <string name="standby_battery_percent">%1$d%%</string>
     <string name="standby_next_event_label">다음 일정</string>
     <string name="standby_today_label">오늘 일정</string>
     <string name="standby_no_events">예정된 일정이 없습니다.</string>

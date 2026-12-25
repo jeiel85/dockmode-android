@@ -315,6 +315,7 @@ fun BatteryDockPreset(
 
         BatteryCircleWidget(
             chargingState = state.chargingState,
+            levelPercent = state.batteryLevelPercent,
             theme = theme,
             modifier = if (isTablet) Modifier.padding(16.dp) else Modifier,
         )

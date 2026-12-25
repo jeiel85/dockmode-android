@@ -44,10 +44,10 @@ class StandbyViewModel(
     init {
         combine(
             TickerFlow.seconds(),
-            batteryStateRepository.observeChargingState(),
+            batteryStateRepository.observeBatteryStatus(),
             settingsRepository.settings,
             lightSensorRepository.observeLightSensor(),
-        ) { now, charging, settings, lux ->
+        ) { now, battery, settings, lux ->
             val isNightActive = settings.autoNightModeByLightSensor &&
                 lux <= settings.lightSensorSensitivityLux
             val events = calendarEvents
@@ -55,7 +55,8 @@ class StandbyViewModel(
                 todayEvents = events?.let { CalendarFilters.todayEvents(it, now) } ?: _uiState.value.todayEvents,
                 nextEvent = if (events != null) CalendarFilters.nextEvent(events, now) else _uiState.value.nextEvent,
                 nowMillis = now,
-                chargingState = charging,
+                chargingState = battery.chargingState,
+                batteryLevelPercent = battery.levelPercent,
                 clockStyle = settings.clockStyle,
                 selectedThemeId = settings.selectedThemeId,
                 showCalendar = settings.showCalendar,

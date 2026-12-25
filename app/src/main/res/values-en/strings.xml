@@ -30,6 +30,7 @@
     <string name="standby_full">Full</string>
     <string name="standby_discharging">On battery</string>
     <string name="standby_unknown">Checking</string>
+    <string name="standby_battery_percent">%1$d%%</string>
     <string name="standby_next_event_label">Next</string>
     <string name="standby_today_label">Today</string>
     <string name="standby_no_events">Nothing scheduled.</string>

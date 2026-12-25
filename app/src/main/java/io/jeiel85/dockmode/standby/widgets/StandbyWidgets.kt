@@ -1,5 +1,6 @@
 package io.jeiel85.dockmode.standby.widgets
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -51,6 +52,7 @@ import io.jeiel85.dockmode.domain.model.CalendarEventSummary
 import io.jeiel85.dockmode.domain.model.CalendarPermissionState
 import io.jeiel85.dockmode.domain.model.ChargingState
 import io.jeiel85.dockmode.domain.model.StandbyThemePreset
+import io.jeiel85.dockmode.util.BatteryGauge
 import io.jeiel85.dockmode.util.Formatters
 import java.util.Locale
 
@@ -103,17 +105,25 @@ fun DateWidget(
     )
 }
 
+@StringRes
+private fun ChargingState.labelRes(): Int = when (this) {
+    ChargingState.Charging -> R.string.standby_charging
+    ChargingState.Full -> R.string.standby_full
+    ChargingState.Discharging -> R.string.standby_discharging
+    ChargingState.Unknown -> R.string.standby_unknown
+}
+
 @Composable
 fun BatteryWidget(
     chargingState: ChargingState,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
 ) {
-    val (labelRes, iconColor) = when (chargingState) {
-        ChargingState.Charging -> R.string.standby_charging to Color(0xFF60A5FA)
-        ChargingState.Full -> R.string.standby_full to Color(0xFF10B981)
-        ChargingState.Discharging -> R.string.standby_discharging to theme.secondaryTextColor
-        ChargingState.Unknown -> R.string.standby_unknown to theme.secondaryTextColor
+    val labelRes = chargingState.labelRes()
+    val iconColor = when (chargingState) {
+        ChargingState.Charging -> Color(0xFF60A5FA)
+        ChargingState.Full -> Color(0xFF10B981)
+        ChargingState.Discharging, ChargingState.Unknown -> theme.secondaryTextColor
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "battery_pulse")
@@ -159,6 +169,7 @@ fun BatteryWidget(
 @Composable
 fun BatteryCircleWidget(
     chargingState: ChargingState,
+    levelPercent: Int?,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
 ) {
@@ -196,13 +207,7 @@ fun BatteryCircleWidget(
             drawArc(
                 color = color,
                 startAngle = -90f,
-                sweepAngle = if (isFull) {
-                    360f
-                } else if (isCharging) {
-                    280f
-                } else {
-                    180f
-                },
+                sweepAngle = BatteryGauge.sweepAngle(levelPercent, chargingState),
                 useCenter = false,
                 style = Stroke(width = if (isCharging) strokeWidthState else 6f),
             )
@@ -220,12 +225,10 @@ fun BatteryCircleWidget(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = if (isFull) {
-                    "100%"
-                } else if (isCharging) {
-                    "Charging"
+                text = if (levelPercent != null) {
+                    stringResource(id = R.string.standby_battery_percent, levelPercent)
                 } else {
-                    "Battery"
+                    stringResource(id = chargingState.labelRes())
                 },
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = FontWeight.Bold,
