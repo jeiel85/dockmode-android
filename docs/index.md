@@ -97,7 +97,7 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
       <div class="asset">
         <img src="{{ '/assets/dockmode-icon-512.png' | relative_url }}" alt="DockMode 앱 아이콘">
         <strong>앱 아이콘</strong>
-        <p><code>play_store/graphics/app-icon-512.png</code> · 512 x 512 PNG</p>
+        <p><code>art/icon-512.png</code> · 512 x 512 PNG</p>
       </div>
       <div class="asset">
         <img src="{{ '/assets/dockmode-feature-graphic.png' | relative_url }}" alt="DockMode 피처 그래픽">
