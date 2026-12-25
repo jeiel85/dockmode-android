@@ -52,7 +52,7 @@
     <string name="settings_keep_screen_on">화면 켜짐 유지</string>
     <string name="settings_keep_screen_on_desc">가로 거치 충전 상태에서 화면이 꺼지지 않도록 유지합니다.</string>
     <string name="settings_privacy_section">개인정보와 권한</string>
-    <string name="settings_privacy_body">캘린더 데이터는 기기 밖으로 전송하지 않으며 화면 표시 외 다른 용도로 사용하지 않습니다.</string>
+    <string name="settings_privacy_body">캘린더 일정과 사진은 기기 밖으로 전송하지 않으며 화면 표시 외 다른 용도로 사용하지 않습니다.</string>
 
     <string name="standby_calendar_display_off">일정 표시가 꺼져 있습니다.</string>
 
@@ -66,4 +66,38 @@
     <string name="standby_photo_frame_permission_desc_screen_saver">스크린세이버에서는 권한을 요청할 수 없습니다. DockMode 앱에서 대기 화면을 시작한 뒤 포토 프레임에서 권한을 허용해 주세요.</string>
     <string name="standby_photo_frame_empty_title">사진이 없습니다</string>
     <string name="standby_photo_frame_empty_desc">기기 갤러리에 저장된 사진이 없습니다. 카메라로 사진을 촬영하거나 갤러리에 사진을 추가해 주세요.</string>
+
+    <string name="standby_warm_bedside_caption">따뜻한 침실 조명</string>
+    <string name="standby_photo_slide_description">사진 슬라이드</string>
+    <string name="standby_photo_frame_subtitle_slideshow">포토 프레임 (슬라이드 쇼)</string>
+    <string name="standby_photo_frame_subtitle_empty">포토 프레임</string>
+    <string name="standby_photo_frame_subtitle_permission">포토 프레임 (권한 필요)</string>
+    <string name="settings_theme">대기모드 테마</string>
+    <string name="settings_auto_night_mode">조도 센서 자동 야간 모드</string>
+    <string name="settings_auto_night_mode_desc">주변이 어두워지면 화면이 자동으로 저휘도 야간 모드로 변경됩니다.</string>
+    <string name="settings_sensor_sensitivity">야간 센서 민감도 설정</string>
+    <string name="settings_sensor_sensitivity_bedroom">침실 (%1$d lx)</string>
+    <string name="settings_sensor_sensitivity_dim">어두움 (%1$d lx)</string>
+    <string name="settings_sensor_sensitivity_soft">은은함 (%1$d lx)</string>
+    <string name="settings_sensor_sensitivity_indoor">실내 (%1$d lx)</string>
+    <string name="settings_sensor_sensitivity_other">%1$d lx</string>
+    <string name="clock_style_minimal">미니멀 시계</string>
+    <string name="clock_style_digital">디지털 시계</string>
+    <string name="clock_style_calendar_focus">캘린더 포커스</string>
+    <string name="clock_style_warm_bedside">따뜻한 침실</string>
+    <string name="clock_style_oled_night">OLED 야간 시계</string>
+    <string name="clock_style_split_dashboard">스플릿 대시보드</string>
+    <string name="clock_style_battery_dock">배터리 도크</string>
+    <string name="clock_style_photo_frame">포토 프레임</string>
+    <string name="clock_style_preview_warm">따뜻함</string>
+    <string name="clock_style_preview_dim">저휘도</string>
+    <string name="clock_style_preview_info">정보</string>
+    <string name="clock_style_preview_battery">배터리</string>
+    <string name="clock_style_preview_photo">사진</string>
+    <string name="theme_midnight_glass">미드나잇 글래스</string>
+    <string name="theme_warm_bedside">따뜻한 침실</string>
+    <string name="theme_oled_pure_black">OLED 퓨어 블랙</string>
+    <string name="theme_aurora_gradient">오로라 그라데이션</string>
+    <string name="theme_paper_calendar">종이 달력</string>
+    <string name="theme_material_you">머티리얼 유</string>
 </resources>

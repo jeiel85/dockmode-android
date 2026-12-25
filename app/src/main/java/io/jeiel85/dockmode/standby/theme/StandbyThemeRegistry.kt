@@ -1,13 +1,13 @@
 package io.jeiel85.dockmode.standby.theme
 
 import androidx.compose.ui.graphics.Color
+import io.jeiel85.dockmode.R
 import io.jeiel85.dockmode.domain.model.StandbyThemePreset
 
 object StandbyThemeRegistry {
     val MidnightGlass = StandbyThemePreset(
         id = "midnight_glass",
-        displayNameKo = "미드나잇 글래스",
-        displayNameEn = "Midnight Glass",
+        displayNameRes = R.string.theme_midnight_glass,
         backgroundColor = Color(0xFF070714),
         textColor = Color(0xFFE2E8F0),
         secondaryTextColor = Color(0xFF94A3B8),
@@ -18,8 +18,7 @@ object StandbyThemeRegistry {
 
     val WarmBedside = StandbyThemePreset(
         id = "warm_bedside",
-        displayNameKo = "따뜻한 침실",
-        displayNameEn = "Warm Bedside",
+        displayNameRes = R.string.theme_warm_bedside,
         backgroundColor = Color(0xFF0F0800),
         textColor = Color(0xFFD97706),
         secondaryTextColor = Color(0xFFB45309),
@@ -30,8 +29,7 @@ object StandbyThemeRegistry {
 
     val OledPureBlack = StandbyThemePreset(
         id = "oled_pure_black",
-        displayNameKo = "OLED 퓨어 블랙",
-        displayNameEn = "OLED Pure Black",
+        displayNameRes = R.string.theme_oled_pure_black,
         backgroundColor = Color.Black,
         textColor = Color(0xFF7F1D1D),
         secondaryTextColor = Color(0xFF450A0A),
@@ -42,8 +40,7 @@ object StandbyThemeRegistry {
 
     val AuroraGradient = StandbyThemePreset(
         id = "aurora_gradient",
-        displayNameKo = "오로라 그라데이션",
-        displayNameEn = "Aurora Gradient",
+        displayNameRes = R.string.theme_aurora_gradient,
         backgroundColor = Color(0xFF03001E), // Radial/Linear gradient will be drawn dynamically based on this
         textColor = Color.White,
         secondaryTextColor = Color(0xFFCBD5E1),
@@ -54,8 +51,7 @@ object StandbyThemeRegistry {
 
     val PaperCalendar = StandbyThemePreset(
         id = "paper_calendar",
-        displayNameKo = "종이 달력",
-        displayNameEn = "Paper Calendar",
+        displayNameRes = R.string.theme_paper_calendar,
         backgroundColor = Color(0xFFF5F5F4),
         textColor = Color(0xFF1C1917),
         secondaryTextColor = Color(0xFF78716C),
@@ -66,8 +62,7 @@ object StandbyThemeRegistry {
 
     val MaterialYou = StandbyThemePreset(
         id = "material_you",
-        displayNameKo = "머티리얼 유",
-        displayNameEn = "Material You",
+        displayNameRes = R.string.theme_material_you,
         backgroundColor = Color(0xFF1C1B1F),
         textColor = Color(0xFFE6E1E5),
         secondaryTextColor = Color(0xFFCAC4D0),

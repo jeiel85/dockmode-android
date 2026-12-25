@@ -1,5 +1,6 @@
 package io.jeiel85.dockmode.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -176,7 +177,6 @@ private fun ClockStyleSelectorSection(
         }
     }
     val now = Date(nowMillis)
-    val isKo = locale.language == "ko"
 
     val styles = ClockStyle.values()
 
@@ -197,8 +197,8 @@ private fun ClockStyleSelectorSection(
             items(styles) { style ->
                 val timeHm = hmFormatter.format(now)
                 val timeHms = hmsFormatter.format(now)
-                val title = style.getTitle(isKo)
-                val preview = style.getPreview(timeHm, timeHms)
+                val title = stringResource(id = style.titleRes())
+                val preview = clockStylePreview(style, timeHm, timeHms)
 
                 ClockStyleCard(
                     title = title,
@@ -214,15 +214,36 @@ private fun ClockStyleSelectorSection(
     }
 }
 
+@StringRes
+private fun ClockStyle.titleRes(): Int = when (this) {
+    ClockStyle.Minimal -> R.string.clock_style_minimal
+    ClockStyle.Digital -> R.string.clock_style_digital
+    ClockStyle.CalendarFocus -> R.string.clock_style_calendar_focus
+    ClockStyle.WarmBedside -> R.string.clock_style_warm_bedside
+    ClockStyle.OledNight -> R.string.clock_style_oled_night
+    ClockStyle.SplitDashboard -> R.string.clock_style_split_dashboard
+    ClockStyle.BatteryDock -> R.string.clock_style_battery_dock
+    ClockStyle.PhotoFrame -> R.string.clock_style_photo_frame
+}
+
+// Text shown in the small preview box of a style card: the current time plus a hint of what the style adds.
+@Composable
+private fun clockStylePreview(style: ClockStyle, timeHm: String, timeHms: String): String = when (style) {
+    ClockStyle.Minimal -> timeHm
+    ClockStyle.Digital -> timeHms
+    ClockStyle.CalendarFocus -> "$timeHm · ${stringResource(id = R.string.settings_clock_style_calendar_preview_suffix)}"
+    ClockStyle.WarmBedside -> "$timeHm · ${stringResource(id = R.string.clock_style_preview_warm)}"
+    ClockStyle.OledNight -> "$timeHm · ${stringResource(id = R.string.clock_style_preview_dim)}"
+    ClockStyle.SplitDashboard -> "$timeHm | ${stringResource(id = R.string.clock_style_preview_info)}"
+    ClockStyle.BatteryDock -> "$timeHm | ${stringResource(id = R.string.clock_style_preview_battery)}"
+    ClockStyle.PhotoFrame -> "$timeHm · ${stringResource(id = R.string.clock_style_preview_photo)}"
+}
+
 @Composable
 private fun ThemeSelectorSection(
     selectedThemeId: String,
     onSelectTheme: (String) -> Unit,
 ) {
-    val configuration = LocalConfiguration.current
-    val locale: Locale = configuration.locales.get(0) ?: Locale.getDefault()
-    val isKo = locale.language == "ko"
-
     val themes = StandbyThemeRegistry.themes
 
     Column(
@@ -230,7 +251,7 @@ private fun ThemeSelectorSection(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
-            text = if (isKo) "대기모드 테마" else "Standby Theme",
+            text = stringResource(id = R.string.settings_theme),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -240,7 +261,7 @@ private fun ThemeSelectorSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(themes) { theme ->
-                val title = if (isKo) theme.displayNameKo else theme.displayNameEn
+                val title = stringResource(id = theme.displayNameRes)
                 val borderColor = if (selectedThemeId == theme.id) {
                     MaterialTheme.colorScheme.primary
                 } else {
@@ -385,10 +406,6 @@ private fun PreferencesSection(
     sensorSensitivityLux: Int,
     onSensorSensitivityLuxChanged: (Int) -> Unit,
 ) {
-    val configuration = LocalConfiguration.current
-    val locale: Locale = configuration.locales.get(0) ?: Locale.getDefault()
-    val isKo = locale.language == "ko"
-
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -402,12 +419,8 @@ private fun PreferencesSection(
         )
 
         ControlRow(
-            title = if (isKo) "조도 센서 자동 야간 모드" else "Light Sensor Night Mode",
-            desc = if (isKo) {
-                "주변이 어두워지면 화면이 자동으로 저휘도 야간 모드로 변경됩니다."
-            } else {
-                "Automatically switches screen to dim bedside mode when ambient light falls."
-            },
+            title = stringResource(id = R.string.settings_auto_night_mode),
+            desc = stringResource(id = R.string.settings_auto_night_mode_desc),
             checked = autoNightModeBySensor,
             modifier = Modifier.testTag("switch_auto_night_mode_by_sensor"),
             onCheckedChange = onAutoNightModeBySensorChanged,
@@ -415,7 +428,6 @@ private fun PreferencesSection(
 
         if (autoNightModeBySensor) {
             SensorSensitivitySelector(
-                isKo = isKo,
                 sensorSensitivityLux = sensorSensitivityLux,
                 onSensorSensitivityLuxChanged = onSensorSensitivityLuxChanged,
             )
@@ -441,7 +453,6 @@ private fun PreferencesSection(
 
 @Composable
 private fun SensorSensitivitySelector(
-    isKo: Boolean,
     sensorSensitivityLux: Int,
     onSensorSensitivityLuxChanged: (Int) -> Unit,
 ) {
@@ -452,7 +463,7 @@ private fun SensorSensitivitySelector(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = if (isKo) "야간 센서 민감도 설정" else "Sensor Sensitivity Threshold",
+            text = stringResource(id = R.string.settings_sensor_sensitivity),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -463,7 +474,7 @@ private fun SensorSensitivitySelector(
         ) {
             val sensOptions = listOf(5, 10, 20, 50)
             sensOptions.forEach { lux ->
-                val label = getSensitivityLabel(lux, isKo)
+                val label = sensitivityLabel(lux)
                 val isSelected = sensorSensitivityLux == lux
                 val bColor = if (isSelected) {
                     MaterialTheme.colorScheme.primary
@@ -512,14 +523,13 @@ private fun SensorSensitivitySelector(
     }
 }
 
-private fun getSensitivityLabel(lux: Int, isKo: Boolean): String {
-    return when (lux) {
-        5 -> if (isKo) "침실 (5 lx)" else "Bedroom (5 lx)"
-        10 -> if (isKo) "어두움 (10 lx)" else "Dim (10 lx)"
-        20 -> if (isKo) "은은함 (20 lx)" else "Soft (20 lx)"
-        50 -> if (isKo) "실내 (50 lx)" else "Indoor (50 lx)"
-        else -> "$lux lx"
-    }
+@Composable
+private fun sensitivityLabel(lux: Int): String = when (lux) {
+    5 -> stringResource(id = R.string.settings_sensor_sensitivity_bedroom, lux)
+    10 -> stringResource(id = R.string.settings_sensor_sensitivity_dim, lux)
+    20 -> stringResource(id = R.string.settings_sensor_sensitivity_soft, lux)
+    50 -> stringResource(id = R.string.settings_sensor_sensitivity_indoor, lux)
+    else -> stringResource(id = R.string.settings_sensor_sensitivity_other, lux)
 }
 
 @Composable

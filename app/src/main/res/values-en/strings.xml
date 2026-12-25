@@ -32,7 +32,7 @@
     <string name="standby_unknown">Checking</string>
     <string name="standby_battery_percent">%1$d%%</string>
     <string name="standby_next_event_label">Next</string>
-    <string name="standby_today_label">Today</string>
+    <string name="standby_today_label">Today\'s schedule</string>
     <string name="standby_no_events">Nothing scheduled.</string>
     <string name="standby_calendar_permission_required">Calendar permission is off, so events cannot be shown.</string>
     <string name="standby_calendar_permission_loading">Loading events…</string>
@@ -52,7 +52,7 @@
     <string name="settings_keep_screen_on">Keep screen on</string>
     <string name="settings_keep_screen_on_desc">Prevent the screen from turning off while docked and charging.</string>
     <string name="settings_privacy_section">Privacy &amp; permissions</string>
-    <string name="settings_privacy_body">Calendar data never leaves your device and is only used to render the standby screen.</string>
+    <string name="settings_privacy_body">Calendar events and photos never leave your device and are only used to render the standby screen.</string>
 
     <string name="standby_calendar_display_off">Calendar display is turned off.</string>
 
@@ -66,4 +66,38 @@
     <string name="standby_photo_frame_permission_desc_screen_saver">The screen saver cannot ask for permission. Start standby from the DockMode app and grant access in Photo Frame.</string>
     <string name="standby_photo_frame_empty_title">No Photos Found</string>
     <string name="standby_photo_frame_empty_desc">No photos found in your device gallery. Please take some photos or add them to your gallery.</string>
+
+    <string name="standby_warm_bedside_caption">Warm Bedside Light</string>
+    <string name="standby_photo_slide_description">Photo slide</string>
+    <string name="standby_photo_frame_subtitle_slideshow">Photo Frame (Slide Show)</string>
+    <string name="standby_photo_frame_subtitle_empty">Photo Frame</string>
+    <string name="standby_photo_frame_subtitle_permission">Photo Frame (Permission Required)</string>
+    <string name="settings_theme">Standby Theme</string>
+    <string name="settings_auto_night_mode">Light Sensor Night Mode</string>
+    <string name="settings_auto_night_mode_desc">Automatically switches screen to dim bedside mode when ambient light falls.</string>
+    <string name="settings_sensor_sensitivity">Sensor Sensitivity Threshold</string>
+    <string name="settings_sensor_sensitivity_bedroom">Bedroom (%1$d lx)</string>
+    <string name="settings_sensor_sensitivity_dim">Dim (%1$d lx)</string>
+    <string name="settings_sensor_sensitivity_soft">Soft (%1$d lx)</string>
+    <string name="settings_sensor_sensitivity_indoor">Indoor (%1$d lx)</string>
+    <string name="settings_sensor_sensitivity_other">%1$d lx</string>
+    <string name="clock_style_minimal">Minimal Clock</string>
+    <string name="clock_style_digital">Digital Clock</string>
+    <string name="clock_style_calendar_focus">Calendar Focus</string>
+    <string name="clock_style_warm_bedside">Warm Bedside</string>
+    <string name="clock_style_oled_night">OLED Night Clock</string>
+    <string name="clock_style_split_dashboard">Split Dashboard</string>
+    <string name="clock_style_battery_dock">Battery Dock</string>
+    <string name="clock_style_photo_frame">Photo Frame</string>
+    <string name="clock_style_preview_warm">Warm</string>
+    <string name="clock_style_preview_dim">Dim</string>
+    <string name="clock_style_preview_info">Info</string>
+    <string name="clock_style_preview_battery">Battery</string>
+    <string name="clock_style_preview_photo">Photo</string>
+    <string name="theme_midnight_glass">Midnight Glass</string>
+    <string name="theme_warm_bedside">Warm Bedside</string>
+    <string name="theme_oled_pure_black">OLED Pure Black</string>
+    <string name="theme_aurora_gradient">Aurora Gradient</string>
+    <string name="theme_paper_calendar">Paper Calendar</string>
+    <string name="theme_material_you">Material You</string>
 </resources>

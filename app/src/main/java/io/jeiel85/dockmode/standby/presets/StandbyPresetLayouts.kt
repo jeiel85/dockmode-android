@@ -25,11 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import io.jeiel85.dockmode.R
 import io.jeiel85.dockmode.domain.model.StandbyThemePreset
 import io.jeiel85.dockmode.standby.StandbyUiState
 import io.jeiel85.dockmode.standby.widgets.BatteryCircleWidget
@@ -94,7 +96,7 @@ fun WarmBedsidePreset(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Warm Bedside Light",
+            text = stringResource(id = R.string.standby_warm_bedside_caption),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Bold,
                 color = theme.secondaryTextColor,
@@ -197,9 +199,10 @@ fun SplitDashboardPreset(
         ) {
             CalendarPreviewWidget(
                 todayEvents = state.todayEvents,
-                nextEvent = state.nextEvent,
                 showCalendar = state.showCalendar,
                 permissionState = state.calendarPermissionState,
+                isLoading = state.isLoadingEvents,
+                loadFailed = state.calendarLoadFailed,
                 locale = locale,
                 theme = theme,
             )
@@ -265,9 +268,10 @@ fun CalendarBoardPreset(
         ) {
             CalendarPreviewWidget(
                 todayEvents = state.todayEvents,
-                nextEvent = state.nextEvent,
                 showCalendar = state.showCalendar,
                 permissionState = state.calendarPermissionState,
+                isLoading = state.isLoadingEvents,
+                loadFailed = state.calendarLoadFailed,
                 locale = locale,
                 theme = theme,
                 maxEvents = if (isTablet) 5 else 4,
@@ -362,7 +366,7 @@ fun PhotoFramePreset(
             ) { url ->
                 AsyncImage(
                     model = url,
-                    contentDescription = "Photo slide",
+                    contentDescription = stringResource(id = R.string.standby_photo_slide_description),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -395,16 +399,13 @@ fun PhotoFramePreset(
                     locale = locale,
                     fontSize = 24.sp,
                 )
-                val isKo = locale.language == "ko"
-                val subtitle = if (hasImages) {
-                    if (isKo) "포토 프레임 (슬라이드 쇼)" else "Photo Frame (Slide Show)"
-                } else if (state.galleryPermissionState) {
-                    if (isKo) "포토 프레임" else "Photo Frame"
-                } else {
-                    if (isKo) "포토 프레임 (권한 필요)" else "Photo Frame (Permission Required)"
+                val subtitleRes = when {
+                    hasImages -> R.string.standby_photo_frame_subtitle_slideshow
+                    state.galleryPermissionState -> R.string.standby_photo_frame_subtitle_empty
+                    else -> R.string.standby_photo_frame_subtitle_permission
                 }
                 Text(
-                    text = subtitle,
+                    text = stringResource(id = subtitleRes),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = theme.textColor.copy(alpha = 0.8f),
                 )

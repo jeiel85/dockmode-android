@@ -53,6 +53,8 @@ import io.jeiel85.dockmode.domain.model.CalendarPermissionState
 import io.jeiel85.dockmode.domain.model.ChargingState
 import io.jeiel85.dockmode.domain.model.StandbyThemePreset
 import io.jeiel85.dockmode.util.BatteryGauge
+import io.jeiel85.dockmode.util.CalendarPanel
+import io.jeiel85.dockmode.util.CalendarPanelState
 import io.jeiel85.dockmode.util.Formatters
 import java.util.Locale
 
@@ -242,14 +244,23 @@ fun BatteryCircleWidget(
 @Composable
 fun CalendarPreviewWidget(
     todayEvents: List<CalendarEventSummary>,
-    @Suppress("UNUSED_PARAMETER") nextEvent: CalendarEventSummary?,
     showCalendar: Boolean,
     permissionState: CalendarPermissionState,
+    isLoading: Boolean,
+    loadFailed: Boolean,
     locale: Locale,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
     maxEvents: Int = 3,
 ) {
+    val panelState = CalendarPanel.resolve(
+        showCalendar = showCalendar,
+        permissionState = permissionState,
+        isLoading = isLoading,
+        loadFailed = loadFailed,
+        hasEvents = todayEvents.isNotEmpty(),
+    )
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -261,99 +272,83 @@ fun CalendarPreviewWidget(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Today's Schedule",
+                text = stringResource(id = R.string.standby_today_label),
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.ExtraBold,
                     color = theme.accentColor,
                 ),
             )
 
-            if (!showCalendar) {
-                Text(
-                    text = "Calendar display is off in Settings",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.secondaryTextColor.copy(alpha = 0.6f),
-                )
-                return@Column
-            }
-
-            when (permissionState) {
-                CalendarPermissionState.Granted -> {
-                    if (todayEvents.isEmpty()) {
-                        Text(
-                            text = stringResource(id = R.string.standby_no_events),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = theme.secondaryTextColor.copy(alpha = 0.7f),
-                        )
-                    } else {
-                        todayEvents.take(maxEvents).forEach { event ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(theme.textColor.copy(alpha = 0.03f))
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = event.title.ifBlank { "—" },
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = theme.textColor,
-                                    maxLines = 1,
-                                    modifier = Modifier.weight(1.2f),
-                                )
-                                Text(
-                                    text = if (event.allDay) {
-                                        stringResource(id = R.string.standby_all_day_event)
-                                    } else {
-                                        Formatters.formatTime(event.startsAtMillis, locale)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = FontFamily.Monospace,
-                                        color = theme.secondaryTextColor,
-                                    ),
-                                    modifier = Modifier.weight(0.8f),
-                                    textAlign = TextAlign.End,
-                                )
-                            }
-                        }
-                    }
+            when (panelState) {
+                CalendarPanelState.Events -> todayEvents.take(maxEvents).forEach { event ->
+                    CalendarEventRow(event = event, locale = locale, theme = theme)
                 }
-                CalendarPermissionState.Unknown -> {
-                    Text(
-                        text = stringResource(id = R.string.standby_calendar_permission_loading),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = theme.secondaryTextColor.copy(alpha = 0.6f),
+                CalendarPanelState.PermissionRequired -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = theme.secondaryTextColor,
+                        modifier = Modifier.size(14.dp),
                     )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    CalendarPanelMessage(R.string.standby_calendar_permission_required, theme)
                 }
-                else -> {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Lock,
-                                contentDescription = null,
-                                tint = theme.secondaryTextColor,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Calendar off",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = theme.textColor,
-                            )
-                        }
-                        Text(
-                            text = "Enable calendar display in Settings to sync events.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = theme.secondaryTextColor.copy(alpha = 0.7f),
-                        )
-                    }
-                }
+                CalendarPanelState.DisplayOff -> CalendarPanelMessage(R.string.standby_calendar_display_off, theme)
+                CalendarPanelState.Loading -> CalendarPanelMessage(R.string.standby_calendar_permission_loading, theme)
+                CalendarPanelState.LoadFailed -> CalendarPanelMessage(R.string.standby_calendar_load_error, theme)
+                CalendarPanelState.Empty -> CalendarPanelMessage(R.string.standby_no_events, theme)
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarPanelMessage(
+    @StringRes messageRes: Int,
+    theme: StandbyThemePreset,
+) {
+    Text(
+        text = stringResource(id = messageRes),
+        style = MaterialTheme.typography.bodyMedium,
+        color = theme.secondaryTextColor.copy(alpha = 0.7f),
+    )
+}
+
+@Composable
+private fun CalendarEventRow(
+    event: CalendarEventSummary,
+    locale: Locale,
+    theme: StandbyThemePreset,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(theme.textColor.copy(alpha = 0.03f))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = event.title.ifBlank { "—" },
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            color = theme.textColor,
+            maxLines = 1,
+            modifier = Modifier.weight(1.2f),
+        )
+        Text(
+            text = if (event.allDay) {
+                stringResource(id = R.string.standby_all_day_event)
+            } else {
+                Formatters.formatTime(event.startsAtMillis, locale)
+            },
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontFamily = FontFamily.Monospace,
+                color = theme.secondaryTextColor,
+            ),
+            modifier = Modifier.weight(0.8f),
+            textAlign = TextAlign.End,
+        )
     }
 }
 
