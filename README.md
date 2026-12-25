@@ -91,7 +91,7 @@ python scripts\generate-store-graphics.py
 | 일정 데이터 | Android Calendar Provider |
 | 충전 상태 | BatteryManager |
 | 스크린세이버 | DreamService |
-| 빌드 | Gradle Kotlin DSL, AGP 8.7 |
+| 빌드 | Gradle Kotlin DSL, AGP 8.10, compileSdk/targetSdk 36 |
 | 정적 분석 | ktlint, detekt |
 | CI | GitHub Actions |
 

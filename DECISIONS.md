@@ -243,3 +243,28 @@ v1.0까지는 Google Calendar REST API를 사용하지 않고 Android Calendar P
 - 사진 프레임 프리셋을 활용하기 위해 최초 진입 시 `READ_MEDIA_IMAGES` (Android 13+) 또는 `READ_EXTERNAL_STORAGE` (Android 13 미만) 권한 승인을 아름답게 유도한다.
 - 조도 센서가 없는 디바이스의 경우 기본 lux를 안전한 최대값(999.0f)으로 처리하여 예외 없이 정상 복구되도록 설계하였다.
 
+
+---
+
+## ADR-012: targetSdk 36(Android 16) 상향과 대기 화면 가로 고정 유지
+
+날짜: 2026-12-25
+
+### 결정
+
+- `compileSdk`와 `targetSdk`를 36으로 올린다. 이를 위해 Android Gradle Plugin을 8.7.2 → 8.10.1, Gradle wrapper를 8.10.2 → 8.11.1로 올린다. Kotlin 2.0.21, Compose BOM, ktlint/detekt 등 나머지 버전은 그대로 둔다(ADR-008의 AGP·Gradle 값만 이 결정으로 대체).
+- `StandbyActivity`에 `android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` 매니페스트 속성을 `true`로 선언해 대화면에서도 `sensorLandscape` 고정을 유지한다. `MainActivity`에는 선언하지 않는다.
+- 뒤로 가기(predictive back)와 edge-to-edge는 옵트아웃하지 않는다.
+
+### 이유
+
+- Google Play는 2026-08-31부터(연장 신청 시 2026-11-01까지 유예) 새 앱과 업데이트가 Android 16(API 36) 이상을 대상으로 해야 제출을 받는다. targetSdk 35로는 새 버전을 올릴 수 없다.
+- AGP 8.7은 API 35까지만 지원한다. API 36을 공식 지원하는 가장 낮은 8.x 계열(8.10, 최소 Gradle 8.11.1)까지만 올려 변경 폭을 줄였다.
+- targetSdk 36부터 Android 16의 최소 폭 600dp 이상 화면에서는 `screenOrientation`·`resizeableActivity`·종횡비 제한이 무시된다. 대기 화면 프리셋은 가로 배치만 실기기에서 확인했고, 폭 600~700dp대 세로 화면(폴더블 등)에서는 분할 프리셋의 시계 글자가 칼럼 폭을 넘을 수 있다. 실기기 검증 없이 동작을 바꾸지 않기 위해 기존 가로 고정을 유지한다.
+- 앱 코드에는 `onBackPressed` 재정의나 `KEYCODE_BACK` 처리가 없고, `MainActivity`는 Navigation Compose가 뒤로 가기를 처리한다. 테마에 `windowOptOutEdgeToEdgeEnforcement`도 없다. 따라서 두 변경은 코드 수정 없이 받아들인다.
+
+### 영향
+
+- 위 매니페스트 속성은 임시 옵트아웃이며 targetSdk 37에서는 적용되지 않는다. 그 전에 대기 화면 프리셋을 세로 방향과 임의 창 크기에 맞게 고치고 속성을 제거해야 한다(`TASKS.md` 후속 작업).
+- 스크린세이버(`StandbyDreamService`)는 시스템이 만든 `DreamActivity` 안에서 뜨므로 이 속성의 대상이 아니다. 대화형 스크린세이버의 뒤로 가기 종료는 플랫폼이 `KEYCODE_BACK`으로 처리해 왔으므로, Android 16 기기에서 뒤로 가기로 스크린세이버가 끝나는지 실기기 확인이 필요하다.
+- 이 변경은 CI 빌드로만 검증했고 Android 16 실기기·에뮬레이터에서는 확인하지 못했다.
