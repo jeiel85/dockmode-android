@@ -1,0 +1,22 @@
+<ko-KR>
+아이콘 교체와 일정 표시 오류 수정 업데이트입니다.
+
+· 앱 아이콘을 새 그림으로 교체
+· 몇 년 전 종일 일정(생일 등)이 매일 오늘 일정에 나오던 문제 수정
+· 반복 일정이 오늘 일정에 나오지 않던 문제 수정
+· 일부 시간대에서 종일 일정이 하루 어긋나던 문제 수정
+· 밤새 켜 두면 자정 뒤에도 전날 일정이 남던 문제 수정
+· 설정을 읽지 못할 때 대기 화면이 종료되던 문제 수정
+· Android 16 대응
+</ko-KR>
+<en-US>
+New icon and calendar fixes.
+
+· New app icon
+· Fixed all-day events from past years (birthdays, etc.) showing up every day
+· Fixed recurring events missing from today's list
+· Fixed all-day events shifting by a day in some time zones
+· Fixed yesterday's events staying on screen after midnight
+· Fixed the standby screen closing when settings could not be read
+· Updated for Android 16
+</en-US>

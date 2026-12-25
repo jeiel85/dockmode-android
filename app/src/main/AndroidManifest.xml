@@ -36,7 +36,16 @@
             android:launchMode="singleTask"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale"
-            android:theme="@style/Theme.DockMode.Standby" />
+            android:theme="@style/Theme.DockMode.Standby">
+            <!--
+                targetSdk 36부터 Android 16 대화면(최소 폭 600dp 이상)에서는 screenOrientation이 무시된다.
+                대기 화면 프리셋은 가로 배치만 검증했으므로 이 Activity만 기존 가로 고정을 유지한다.
+                이 옵트아웃은 targetSdk 37에서 사라진다. 프리셋을 세로·임의 창 크기에 맞춘 뒤 제거한다(TASKS.md).
+            -->
+            <property
+                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+                android:value="true" />
+        </activity>
 
         <service
             android:name=".standby.StandbyDreamService"

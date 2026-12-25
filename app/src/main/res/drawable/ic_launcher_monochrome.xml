@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 테마 아이콘(단색)용 레이어: 거치대에 가로로 놓인 폰과 시곗바늘. 컬러 아이콘(ic_launcher_art)과 같은 위치·크기. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31.7,40.7h45.3a4.2,4.2 0,0 1,4.2 4.2v19.6a4.2,4.2 0,0 1,-4.2 4.2H31.7a4.2,4.2 0,0 1,-4.2 -4.2V44.9a4.2,4.2 0,0 1,4.2 -4.2z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="3.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M47.5,51.5L54.4,56.1L68.6,46.9"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.6" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M54.4,56.1m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M38.9,72.4h30.2a2.9,2.9 0,0 1,0 5.8H38.9a2.9,2.9 0,0 1,0 -5.8z" />
+</vector>

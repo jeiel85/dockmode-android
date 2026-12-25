@@ -202,3 +202,5 @@
 - [ ] 새 디자인 라이트 모드 경로 검증 (현재 dark 기본값)
 - [x] 리뉴얼 디자인 스크린샷을 README/Play Store 리소스에 반영
 - [ ] Play Console 거부 시 스크린샷 정확히 2:1 비율로 패딩하여 재업로드
+- [ ] 대기 화면 프리셋을 세로 방향·임의 창 크기에 맞게 고친 뒤 `StandbyActivity`의 `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` 옵트아웃 제거 (targetSdk 37 전까지, ADR-012)
+- [ ] Android 16 실기기에서 targetSdk 36 동작 확인: 홈·설정 화면 시스템 바 여백, 대기 화면 컷아웃 겹침, 뒤로 가기 제스처(설정→홈, 대기 화면→홈), 스크린세이버 뒤로 가기 종료, 태블릿·폴더블에서 대기 화면 가로 고정 유지

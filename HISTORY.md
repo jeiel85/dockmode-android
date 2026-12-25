@@ -1,5 +1,28 @@
 # HISTORY.md
 
+## 2026-12-25 (v1.3.1 릴리즈 준비: 아이콘 교체, targetSdk 36)
+
+- 작업: 런처 아이콘을 새 그림으로 교체하고, 대상 SDK를 36으로 올리고, 버전을 v1.3.1로 올림. 태그·GitHub Release·Play 업로드는 하지 않음(PR 머지 뒤 별도 진행).
+- 주요 변경 사항:
+  - 신규: `res/drawable-nodpi/ic_launcher_art.webp`, `res/values/ic_launcher_art.xml`, `res/drawable/ic_launcher_monochrome.xml`, `art/icon-1024.png`, `art/icon-512.png`
+  - 갱신: `res/mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml` (전경·배경·단색 레이어 교체)
+  - 삭제: `res/drawable/ic_launcher_foreground.xml`, `res/drawable/ic_launcher_background.xml`
+  - 갱신: `docs/assets/dockmode-icon-512.png` (GitHub Pages가 쓰는 아이콘), `docs/index.md`
+  - 갱신: `app/build.gradle.kts` (`compileSdk`/`targetSdk` 35 → 36, `versionCode` 4 → 5, `versionName` "1.3.0" → "1.3.1"), `gradle/libs.versions.toml` (AGP 8.7.2 → 8.10.1), `gradle/wrapper/gradle-wrapper.properties` (Gradle 8.10.2 → 8.11.1)
+  - 갱신: `AndroidManifest.xml` (`StandbyActivity`에 `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` 선언)
+  - 신규: `docs/releases/v1.3.1.md`, `play_store/release_notes/v1.3.1.txt`
+  - 갱신: `CHANGELOG.md` (`Unreleased` → `v1.3.1`), `DECISIONS.md` (ADR-012), `TASKS.md`, `README.md`, `RELEASE.md`
+- Android 16(targetSdk 36) 동작 변경 검토 (코드 경로를 읽어 확인, 실기기 미확인):
+  - edge-to-edge 옵트아웃 제거: 테마에 `windowOptOutEdgeToEdgeEnforcement` 없음. `MainActivity`는 `enableEdgeToEdge()`와 `Scaffold` 여백을 쓰고, `StandbyActivity`는 시스템 바를 숨김 → 수정 없음
+  - 뒤로 가기(predictive back) 기본 적용: `onBackPressed` 재정의·`KEYCODE_BACK` 처리 없음, 화면 이동은 Navigation Compose가 처리 → 수정 없음
+  - 대화면에서 방향·크기 제한 무시: `StandbyActivity`의 `sensorLandscape`가 해당 → 임시 옵트아웃 선언(ADR-012)
+  - 해당 없음: `scheduleAtFixedRate`, 포그라운드 서비스·JobScheduler, 건강 권한, 블루투스, `MediaStore#getVersion`, 로컬 네트워크(네트워크 권한 없음), 다른 앱에서 받은 Intent 재실행
+- 검증: 로컬 Gradle 미실행(가용 램 부족), PR의 GitHub Actions(`ktlintCheck detekt`, `testDebugUnitTest`, `assembleDebug`, `assembleRelease bundleRelease`)로 검증. Android 16 실기기·에뮬레이터 미확인
+- 후속 작업:
+  - Android 16 실기기 확인 (`TASKS.md` 후속 작업 항목)
+  - 대기 화면 프리셋을 세로·임의 창 크기에 맞춘 뒤 옵트아웃 제거
+  - Play Console 등록정보의 아이콘·피처 그래픽 교체 (`play_store/graphics`는 이전 그림 그대로)
+
 ## 2026-12-03 (캘린더 표시 결함 및 설정 읽기 크래시 수정)
 
 - 작업: 오늘 일정 조회·갱신 결함과 설정 읽기 실패 크래시를 수정함.

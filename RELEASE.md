@@ -115,7 +115,7 @@ gh release download vX.Y.Z --pattern 'dockmode-*-release.aab'
 
 ## 6. Play Store 체크리스트
 
-- [ ] 앱명, 패키지명, 아이콘, 스크린샷이 실제 앱과 일치 (앱 아이콘은 현재 임시 어댑티브 아이콘 → 정식 디자인 필요)
+- [ ] 앱명, 패키지명, 아이콘, 스크린샷이 실제 앱과 일치 (v1.3.1에서 런처 아이콘을 새 그림(`art/icon-1024.png`)으로 교체함. 스토어 등록정보용 고해상도 아이콘(`play_store/graphics/app-icon-512.png`)과 피처 그래픽은 이전 그림 그대로이므로 Play Console 등록정보를 바꿀 때 함께 교체)
 - [ ] 광고 없음 상태가 실제 빌드와 일치 (광고 SDK 미포함 확인)
 - [ ] 네트워크 권한 없음 상태가 실제 Manifest와 일치 (`uses-permission`은 `READ_CALENDAR`만 존재)
 - [ ] 캘린더 권한 사용 이유가 스토어 설명과 개인정보 안내에 반영
