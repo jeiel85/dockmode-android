@@ -75,7 +75,7 @@
     <string name="standby_photo_frame_subtitle_permission">Photo Frame (Permission Required)</string>
     <string name="settings_theme">Standby Theme</string>
     <string name="settings_auto_night_mode">Light Sensor Night Mode</string>
-    <string name="settings_auto_night_mode_desc">Automatically switches screen to dim bedside mode when ambient light falls.</string>
+    <string name="settings_auto_night_mode_desc">Switches to the black OLED Pure Black theme automatically when the room gets dark.</string>
     <string name="settings_sensor_sensitivity">Sensor Sensitivity Threshold</string>
     <string name="settings_sensor_sensitivity_bedroom">Bedroom (%1$d lx)</string>
     <string name="settings_sensor_sensitivity_dim">Dim (%1$d lx)</string>

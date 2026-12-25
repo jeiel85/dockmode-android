@@ -75,7 +75,7 @@
     <string name="standby_photo_frame_subtitle_permission">포토 프레임 (권한 필요)</string>
     <string name="settings_theme">대기모드 테마</string>
     <string name="settings_auto_night_mode">조도 센서 자동 야간 모드</string>
-    <string name="settings_auto_night_mode_desc">주변이 어두워지면 화면이 자동으로 저휘도 야간 모드로 변경됩니다.</string>
+    <string name="settings_auto_night_mode_desc">주변이 어두워지면 화면이 자동으로 검은 배경의 OLED 퓨어 블랙 테마로 바뀝니다.</string>
     <string name="settings_sensor_sensitivity">야간 센서 민감도 설정</string>
     <string name="settings_sensor_sensitivity_bedroom">침실 (%1$d lx)</string>
     <string name="settings_sensor_sensitivity_dim">어두움 (%1$d lx)</string>
