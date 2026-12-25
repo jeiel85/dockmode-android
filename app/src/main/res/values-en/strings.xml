@@ -12,7 +12,7 @@
     <string name="home_start_standby">Start standby</string>
     <string name="home_open_settings">Settings</string>
     <string name="home_calendar_card_title">Calendar access</string>
-    <string name="home_calendar_card_body">Show today and upcoming events on the standby screen. We only ask for calendar access when you opt in.</string>
+    <string name="home_calendar_card_body">Show today\'s events on the standby screen. We only ask for calendar access when you opt in.</string>
     <string name="home_calendar_card_action_request">Connect calendar</string>
     <string name="home_calendar_card_action_open_settings">Open app settings</string>
     <string name="home_calendar_card_status_granted">Calendar permission granted</string>
