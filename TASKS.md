@@ -186,6 +186,27 @@
 - 한국어/영어 문자열 누락 및 하드코딩된 더미 다국어 텍스트 없음
 - 모든 정적 분석, 단위 테스트 및 디버그 빌드 통과 완료
 
+## Milestone 10: 완성도 점검 결함 수정 (v1.3.2)
+
+- [x] 스크린세이버(`StandbyDreamService`) 실행 시 크래시 경로 제거 (권한 런처를 `StandbyActivity` 경로에서만 구성)
+- [x] 스크린세이버를 화면 탭·닫기 버튼으로 종료 (`wakeUp()`)
+- [x] '화면 켜짐 유지' 설정을 `StandbyActivity`에 실제 적용
+- [x] 동작하지 않던 '야간 저휘도 모드' 스위치 제거 (ADR-013)
+- [x] 배터리 도크 링에 실제 배터리 잔량 표시
+- [x] 일정 조회 실패·불러오는 중 상태를 대기 화면에 표시
+- [x] 홈 화면 캘린더 권한 카드를 화면이 다시 보일 때마다 갱신
+- [x] 한국어 화면에 고정돼 있던 영어 문구를 문자열 리소스(ko/en)로 이동
+- [x] 디지털 스타일에 초 표시 전용 배치 추가
+- [x] 포토 프레임: 조회 예외 처리, 인덱스 범위 보호, 권한 거부 뒤 탭 무반응 수정
+- [x] 조도 센서를 자동 야간 모드가 켜져 있을 때만 등록
+- [x] PRIVACY·권한 정책·데이터 보안 양식·스토어 등록정보 초안을 실제 동작(사진 권한, 조도 센서, 스타일 8종)에 맞춤
+- [ ] 실기기 확인: 스크린세이버 시작·탭 종료·좌우 밀기, '화면 켜짐 유지' 끔, 배터리 링, 포토 프레임 권한 흐름, 조도 센서 자동 야간 모드, 디지털 초 표시 배치
+
+완료 기준:
+
+- CI(`ktlintCheck detekt`, `testDebugUnitTest`, `assembleDebug`, `assembleRelease bundleRelease`) 통과
+- 실기기 확인 결과를 HISTORY에 기록 (후속)
+
 ## 후속 작업 후보
 
 - [ ] 날씨 API 연동 검토: 네트워크 권한과 외부 API 승인 필요
@@ -198,6 +219,14 @@
 - [ ] 실기기 DreamService 검증 결과 HISTORY 기록
 - [x] 앱 아이콘 디자인 정식 작업 (`play_store/graphics/app-icon-512.png`, 런처 벡터 동기화)
 - [ ] Play Store 출시 전 앱명 `DockMode` 상표/중복 검토
+- [ ] 포토 프레임 사진 접근 방식 결정: 사진 권한 유지(Play Console의 사진·동영상 권한 선언 요구 확인) 또는 Photo Picker로 전환
+- [ ] 화면을 어둡게 하는 야간 저휘도 기능을 다시 넣을지 결정 (ADR-013)
+- [ ] 대기 화면에 '다음 일정'을 표시할지 결정 (`StandbyUiState.nextEvent`는 계산만 하고 화면에 쓰지 않음)
+- [ ] 시계 12/24시간 표기를 시스템 설정에 맞출지 결정 (현재 항상 24시간제)
+- [ ] 포토 프레임이 읽는 사진 수 상한 검토 (현재 기기의 모든 사진 URI를 메모리에 올림)
+- [ ] README·스토어 스크린샷을 현재 8종 스타일 기준으로 다시 캡처 (지금 캡처는 이전 3종 디자인)
+- [ ] Play Console 스토어 등록정보를 `play_store/listing/`의 새 문구로 교체
+- [ ] 쓰이지 않는 코드·문자열 정리 (`settings_clock_style_minimal`/`_digital`/`_calendar`, `standby_next_event_label`, `action_cancel`, `action_grant`, `BatteryStateRepository.currentChargingState()`)
 - [x] `window.statusBarColor`/`navigationBarColor` deprecation 대응 (WindowInsetsController 기반 대체)
 - [ ] 새 디자인 라이트 모드 경로 검증 (현재 dark 기본값)
 - [x] 리뉴얼 디자인 스크린샷을 README/Play Store 리소스에 반영

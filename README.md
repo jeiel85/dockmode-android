@@ -18,7 +18,7 @@ DockMode는 스마트폰을 책상, 침대 옆, 주방, 사무실 충전 스탠�
 ## 앱 정체성
 
 - 충전 거치대에서 바로 보이는 대형 시계와 날짜
-- 오늘 일정과 다음 일정을 빠르게 확인하는 로컬 캘린더 대시보드
+- 오늘 일정을 빠르게 확인하는 로컬 캘린더 대시보드
 - 야간에도 눈부심이 적은 어두운 화면과 OLED 번인 방지 위치 이동
 - Android 정책을 우회하지 않는 수동 실행 + 스크린세이버 모드
 - 네트워크 권한, 광고, 분석, 로그인 없는 로컬 우선 구조
@@ -39,11 +39,14 @@ DockMode는 스마트폰을 책상, 침대 옆, 주방, 사무실 충전 스탠�
 
 | 영역 | 상태 |
 |---|---|
-| 수동 대기 화면 | `StandbyActivity`, 가로 전체화면, 시스템 바 숨김, 화면 켜짐 유지 |
-| 스크린세이버 | `StandbyDreamService`, Android DreamService 등록 |
-| 시계 스타일 | Minimal, Digital, CalendarFocus 3종 |
+| 수동 대기 화면 | `StandbyActivity`, 가로 전체화면, 시스템 바 숨김, 화면 켜짐 유지(설정에서 끌 수 있음) |
+| 스크린세이버 | `StandbyDreamService`, Android DreamService 등록, 탭하면 종료 |
+| 화면 스타일 | Minimal, Digital(초 표시), CalendarFocus, WarmBedside, OledNight, SplitDashboard, BatteryDock, PhotoFrame 8종. 대기 화면을 좌우로 밀어 전환 |
+| 색 테마 | Midnight Glass, Warm Bedside, OLED Pure Black, Aurora Gradient, Paper Calendar, Material You 6종 |
 | 일정 표시 | `READ_CALENDAR` 허용 시 Android Calendar Provider로 오늘 일정 조회 |
-| 충전 상태 | `ACTION_BATTERY_CHANGED` sticky broadcast 기반 감지 |
+| 충전 상태 | `ACTION_BATTERY_CHANGED` sticky broadcast 기반 감지, 배터리 도크 스타일은 실제 잔량 표시 |
+| 포토 프레임 | 사진 권한(`READ_MEDIA_IMAGES`, API 32 이하는 `READ_EXTERNAL_STORAGE`) 허용 시 기기 사진을 10초 간격으로 표시 |
+| 자동 야간 모드 | 설정에서 켜면 조도 센서로 주변 밝기를 읽어 어두울 때 OLED Pure Black 테마로 전환 |
 | 설정 저장 | Jetpack DataStore Preferences |
 | 다국어 | 한국어 기본, 영어 필수 리소스 |
 | 품질 확인 | ktlint, detekt, unit test, debug APK, release AAB GitHub Actions |
