@@ -140,8 +140,6 @@ fun SettingsScreen(
             PreferencesSection(
                 showCalendar = settings.showCalendar,
                 onShowCalendarChanged = viewModel::setShowCalendar,
-                nightMode = settings.nightMode,
-                onNightModeChanged = viewModel::setNightMode,
                 burnInGuard = settings.burnInGuard,
                 onBurnInGuardChanged = viewModel::setBurnInGuard,
                 keepScreenOn = settings.keepScreenOn,
@@ -378,8 +376,6 @@ private fun ClockStyleCard(
 private fun PreferencesSection(
     showCalendar: Boolean,
     onShowCalendarChanged: (Boolean) -> Unit,
-    nightMode: Boolean,
-    onNightModeChanged: (Boolean) -> Unit,
     burnInGuard: Boolean,
     onBurnInGuardChanged: (Boolean) -> Unit,
     keepScreenOn: Boolean,
@@ -403,14 +399,6 @@ private fun PreferencesSection(
             checked = showCalendar,
             modifier = Modifier.testTag("switch_show_calendar"),
             onCheckedChange = onShowCalendarChanged,
-        )
-
-        ControlRow(
-            title = stringResource(id = R.string.settings_night_mode),
-            desc = stringResource(id = R.string.settings_night_mode_desc),
-            checked = nightMode,
-            modifier = Modifier.testTag("switch_night_mode"),
-            onCheckedChange = onNightModeChanged,
         )
 
         ControlRow(

@@ -5,8 +5,10 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.jeiel85.dockmode.AppContainer
@@ -55,6 +57,13 @@ private fun ActivityStandbyScreen(
         if (isGranted) {
             viewModel.refreshGalleryPhotos()
         }
+    }
+
+    // "Keep screen on" applies to the manually started standby screen only; the system owns the screen saver.
+    val view = LocalView.current
+    DisposableEffect(view, state.keepScreenOn) {
+        view.keepScreenOn = state.keepScreenOn
+        onDispose { view.keepScreenOn = false }
     }
 
     StandbyScreen(

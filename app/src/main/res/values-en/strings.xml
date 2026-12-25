@@ -46,8 +46,6 @@
     <string name="settings_clock_style_calendar_preview_suffix">Events</string>
     <string name="settings_show_calendar">Show calendar</string>
     <string name="settings_show_calendar_desc">Show calendar events alongside the standby clock.</string>
-    <string name="settings_night_mode">Night low-brightness mode</string>
-    <string name="settings_night_mode_desc">Switch to a warm low-glare tone in dark surroundings.</string>
     <string name="settings_burn_in_guard">Burn-in guard</string>
     <string name="settings_burn_in_guard_desc">Slowly shift static elements to prevent OLED burn-in.</string>
     <string name="settings_keep_screen_on">Keep screen on</string>

@@ -12,6 +12,7 @@ data class StandbyUiState(
     val selectedThemeId: String = "midnight_glass",
     val showCalendar: Boolean = true,
     val burnInGuard: Boolean = true,
+    val keepScreenOn: Boolean = true,
     val calendarPermissionState: CalendarPermissionState = CalendarPermissionState.Unknown,
     val nextEvent: CalendarEventSummary? = null,
     val todayEvents: List<CalendarEventSummary> = emptyList(),

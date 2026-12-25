@@ -60,6 +60,7 @@ class StandbyViewModel(
                 selectedThemeId = settings.selectedThemeId,
                 showCalendar = settings.showCalendar,
                 burnInGuard = settings.burnInGuard,
+                keepScreenOn = settings.keepScreenOn,
                 nightModeActiveBySensor = isNightActive,
             )
         }.onEach { state ->

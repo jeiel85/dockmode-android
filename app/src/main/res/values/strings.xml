@@ -46,8 +46,6 @@
     <string name="settings_clock_style_calendar_preview_suffix">일정</string>
     <string name="settings_show_calendar">일정 표시</string>
     <string name="settings_show_calendar_desc">대기 화면에 일정 정보를 함께 표시합니다.</string>
-    <string name="settings_night_mode">야간 저휘도 모드</string>
-    <string name="settings_night_mode_desc">주변이 어두울 때 저조도 따뜻한 색감으로 눈부심을 줄입니다.</string>
     <string name="settings_burn_in_guard">번인 방지 위치 이동</string>
     <string name="settings_burn_in_guard_desc">정지 이미지가 한 곳에 오래 머무는 현상을 방지합니다.</string>
     <string name="settings_keep_screen_on">화면 켜짐 유지</string>
