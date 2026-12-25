@@ -1,6 +1,9 @@
 # CHANGELOG.md
 
-## Unreleased
+## v1.3.1 - 2026-12-25
+
+### Changed
+- 앱 아이콘을 새 그림(거치대에 가로로 놓인 폰과 시계)으로 교체. 테마 아이콘(단색)도 같은 구도로 다시 그림
 
 ### Fixed
 - 몇 년 전 종일 일정(생일·기념일 등)이 매일 "오늘 일정"에 계속 표시되던 문제 수정
@@ -9,8 +12,16 @@
 - 거치대 화면을 밤새 켜 두면 자정이 지나도 전날 일정이 남아 있고, 이미 시작한 일정이 "다음 일정"으로 계속 표시되던 문제 수정 (자정·시간대 변경 시와 15분마다 다시 조회)
 - 설정 파일을 읽지 못하면(손상·I/O 오류) 거치대 화면이 강제 종료되던 문제를 기본 설정으로 계속 표시하도록 수정
 
+### Build / CI
+- 대상 Android 버전을 Android 16(API 36)으로 상향 (`compileSdk`/`targetSdk` 35 → 36, AGP 8.7.2 → 8.10.1, Gradle 8.10.2 → 8.11.1)
+- Android 16 태블릿·폴더블에서도 대기 화면이 이전처럼 가로로 고정되도록 `StandbyActivity`에 임시 옵트아웃(`PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY`) 선언
+- GitHub Release에는 서명된 release APK와 `mapping.txt`만 첨부하고, Play Console용 AAB는 Actions 아티팩트(`dockmode-release-aab`)로만 남기도록 변경. 태그 빌드는 업로드 키스토어 시크릿이 없으면 실패
+- `versionCode` 4 → 5, `versionName` 1.3.0 → 1.3.1
+
 ### Verification
 - 단위 테스트 추가: `CalendarDayMatchTest`, `CalendarRefreshPolicyTest` (로컬 메모리 부족으로 CI에서 검증)
+- 아이콘 교체와 API 36 상향은 로컬 Gradle 빌드 없이 PR의 GitHub Actions(`ktlintCheck detekt`, `testDebugUnitTest`, `assembleDebug`, `assembleRelease bundleRelease`)로 검증
+- Android 16 실기기·에뮬레이터에서는 확인하지 못함
 
 ## v1.3.0 - 2026-05-26
 
