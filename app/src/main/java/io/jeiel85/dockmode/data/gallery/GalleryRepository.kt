@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.MediaStore
+import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,9 +22,16 @@ class GalleryRepository(private val context: Context) {
         return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
     }
 
+    // A provider failure (revoked permission mid-query, unavailable storage volume) must not crash the
+    // standby screen; the photo frame then shows its empty state.
     suspend fun loadLocalImages(): List<String> = withContext(Dispatchers.IO) {
         if (!hasReadPermission()) return@withContext emptyList()
+        runCatching { queryImageUris() }
+            .onFailure { error -> Log.w(TAG, "Failed to load gallery images", error) }
+            .getOrDefault(emptyList())
+    }
 
+    private fun queryImageUris(): List<String> {
         val images = mutableListOf<String>()
         val projection = arrayOf(
             MediaStore.Images.Media._ID,
@@ -50,6 +58,10 @@ class GalleryRepository(private val context: Context) {
                 images.add(contentUri.toString())
             }
         }
-        images
+        return images
+    }
+
+    private companion object {
+        const val TAG = "GalleryRepository"
     }
 }

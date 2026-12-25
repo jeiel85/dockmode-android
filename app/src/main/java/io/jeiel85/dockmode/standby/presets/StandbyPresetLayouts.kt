@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +70,44 @@ fun MinimalClockPreset(
             fontSize = 18.sp,
         )
         Spacer(modifier = Modifier.height(28.dp))
+        BatteryWidget(
+            chargingState = state.chargingState,
+            theme = theme,
+        )
+    }
+}
+
+@Composable
+fun DigitalClockPreset(
+    state: StandbyUiState,
+    theme: StandbyThemePreset,
+    locale: Locale,
+    modifier: Modifier = Modifier,
+) {
+    val configuration = LocalConfiguration.current
+    // "HH:mm:ss" is three characters wider than the other clocks; keep it on one line on narrow screens.
+    val timeFontSize = if (configuration.screenWidthDp >= 480) 88.sp else 56.sp
+
+    Column(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        TimeWidget(
+            nowMillis = state.nowMillis,
+            theme = theme,
+            locale = locale,
+            fontSize = timeFontSize,
+            showSeconds = true,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        DateWidget(
+            nowMillis = state.nowMillis,
+            theme = theme,
+            locale = locale,
+            fontSize = 18.sp,
+        )
+        Spacer(modifier = Modifier.height(24.dp))
         BatteryWidget(
             chargingState = state.chargingState,
             theme = theme,
@@ -337,6 +376,8 @@ fun PhotoFramePreset(
     var currentImageIndex by remember { mutableStateOf(0) }
 
     val hasImages = state.localGalleryImages.isNotEmpty()
+    // The slideshow loop outlives list updates, so it must read the latest list, not the first one.
+    val currentImages by rememberUpdatedState(state.localGalleryImages)
 
     LaunchedEffect(state.localGalleryImages) {
         if (state.localGalleryImages.isNotEmpty()) {
@@ -348,7 +389,7 @@ fun PhotoFramePreset(
         if (hasImages) {
             while (true) {
                 delay(10000L) // 10초 주기로 순환
-                currentImageIndex = (currentImageIndex + 1) % state.localGalleryImages.size
+                currentImageIndex = (currentImageIndex + 1) % currentImages.size.coerceAtLeast(1)
             }
         }
     }
@@ -358,7 +399,9 @@ fun PhotoFramePreset(
         contentAlignment = Alignment.Center,
     ) {
         if (hasImages) {
-            val currentImageUrl = state.localGalleryImages[currentImageIndex]
+            // The list can shrink (photos deleted, refresh) before the index is reset.
+            val currentImageUrl = state.localGalleryImages.getOrNull(currentImageIndex)
+                ?: state.localGalleryImages.first()
             Crossfade(
                 targetState = currentImageUrl,
                 animationSpec = androidx.compose.animation.core.tween(1000),

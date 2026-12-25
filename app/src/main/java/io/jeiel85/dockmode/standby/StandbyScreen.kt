@@ -36,6 +36,7 @@ import io.jeiel85.dockmode.domain.model.ClockStyle
 import io.jeiel85.dockmode.domain.model.StandbyThemePreset
 import io.jeiel85.dockmode.standby.presets.BatteryDockPreset
 import io.jeiel85.dockmode.standby.presets.CalendarBoardPreset
+import io.jeiel85.dockmode.standby.presets.DigitalClockPreset
 import io.jeiel85.dockmode.standby.presets.MinimalClockPreset
 import io.jeiel85.dockmode.standby.presets.OledNightClockPreset
 import io.jeiel85.dockmode.standby.presets.PhotoFramePreset
@@ -194,6 +195,6 @@ private fun RenderPreset(
         ClockStyle.CalendarFocus -> CalendarBoardPreset(state, theme, locale)
         ClockStyle.BatteryDock -> BatteryDockPreset(state, theme, locale)
         ClockStyle.PhotoFrame -> PhotoFramePreset(state, theme, locale, canRequestGalleryPermission)
-        ClockStyle.Digital -> SplitDashboardPreset(state, theme, locale)
+        ClockStyle.Digital -> DigitalClockPreset(state, theme, locale)
     }
 }
