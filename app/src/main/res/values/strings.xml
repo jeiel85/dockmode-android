@@ -64,6 +64,7 @@
     <string name="standby_photo_frame_permission_title">포토 프레임 권한 필요</string>
     <string name="standby_photo_frame_permission_desc">대기 화면에 사진을 표시하려면 갤러리 접근 권한이 필요합니다. 화면을 탭하여 권한을 허용해 주세요.</string>
     <string name="standby_photo_frame_permission_desc_screen_saver">스크린세이버에서는 권한을 요청할 수 없습니다. DockMode 앱에서 대기 화면을 시작한 뒤 포토 프레임에서 권한을 허용해 주세요.</string>
+    <string name="standby_photo_frame_permission_desc_denied">사진 접근이 허용되지 않았습니다. 시스템 설정의 앱 권한에서 DockMode의 사진 접근을 허용한 뒤 대기 화면을 다시 시작해 주세요.</string>
     <string name="standby_photo_frame_empty_title">사진이 없습니다</string>
     <string name="standby_photo_frame_empty_desc">기기 갤러리에 저장된 사진이 없습니다. 카메라로 사진을 촬영하거나 갤러리에 사진을 추가해 주세요.</string>
 

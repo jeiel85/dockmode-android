@@ -8,10 +8,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.jeiel85.dockmode.AppContainer
+import io.jeiel85.dockmode.util.GalleryPermissionPrompt
 
 @Composable
 fun StandbyRoute(
@@ -34,7 +38,7 @@ fun StandbyRoute(
             onClockStyleChanged = viewModel::setClockStyle,
             onThemeChanged = viewModel::setSelectedThemeId,
             onExit = onExit,
-            onRequestGalleryPermission = null,
+            galleryPermissionPrompt = GalleryPermissionPrompt.StartFromApp,
         )
     }
 }
@@ -51,9 +55,13 @@ private fun ActivityStandbyScreen(
         Manifest.permission.READ_EXTERNAL_STORAGE
     }
 
+    // Once the request is refused, the system may stop showing the dialog. Taps then close the screen again
+    // and the photo frame points to the system settings instead of asking for another tap.
+    var galleryRequestDenied by rememberSaveable { mutableStateOf(false) }
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { isGranted ->
+        galleryRequestDenied = !isGranted
         if (isGranted) {
             viewModel.refreshGalleryPhotos()
         }
@@ -71,6 +79,11 @@ private fun ActivityStandbyScreen(
         onClockStyleChanged = viewModel::setClockStyle,
         onThemeChanged = viewModel::setSelectedThemeId,
         onExit = onExit,
+        galleryPermissionPrompt = if (galleryRequestDenied) {
+            GalleryPermissionPrompt.OpenSystemSettings
+        } else {
+            GalleryPermissionPrompt.TapToAllow
+        },
         onRequestGalleryPermission = { galleryLauncher.launch(permissionToRequest) },
     )
 }

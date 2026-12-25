@@ -56,6 +56,7 @@ import io.jeiel85.dockmode.util.BatteryGauge
 import io.jeiel85.dockmode.util.CalendarPanel
 import io.jeiel85.dockmode.util.CalendarPanelState
 import io.jeiel85.dockmode.util.Formatters
+import io.jeiel85.dockmode.util.GalleryPermissionPrompt
 import java.util.Locale
 
 @Composable
@@ -355,7 +356,7 @@ private fun CalendarEventRow(
 @Composable
 fun PhotoFrameEmptyWidget(
     hasPermission: Boolean,
-    canRequestPermission: Boolean,
+    permissionPrompt: GalleryPermissionPrompt,
     theme: StandbyThemePreset,
     modifier: Modifier = Modifier,
 ) {
@@ -375,10 +376,14 @@ fun PhotoFrameEmptyWidget(
         R.string.standby_photo_frame_permission_title
     }
 
-    val descRes = when {
-        hasPermission -> R.string.standby_photo_frame_empty_desc
-        canRequestPermission -> R.string.standby_photo_frame_permission_desc
-        else -> R.string.standby_photo_frame_permission_desc_screen_saver
+    val descRes = if (hasPermission) {
+        R.string.standby_photo_frame_empty_desc
+    } else {
+        when (permissionPrompt) {
+            GalleryPermissionPrompt.TapToAllow -> R.string.standby_photo_frame_permission_desc
+            GalleryPermissionPrompt.OpenSystemSettings -> R.string.standby_photo_frame_permission_desc_denied
+            GalleryPermissionPrompt.StartFromApp -> R.string.standby_photo_frame_permission_desc_screen_saver
+        }
     }
 
     Box(

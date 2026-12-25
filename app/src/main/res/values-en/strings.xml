@@ -64,6 +64,7 @@
     <string name="standby_photo_frame_permission_title">Gallery Permission Required</string>
     <string name="standby_photo_frame_permission_desc">Gallery permission is required to display photos on the standby screen. Tap the screen to grant access.</string>
     <string name="standby_photo_frame_permission_desc_screen_saver">The screen saver cannot ask for permission. Start standby from the DockMode app and grant access in Photo Frame.</string>
+    <string name="standby_photo_frame_permission_desc_denied">Photo access was not allowed. Allow photo access for DockMode in the system app permissions, then start the standby screen again.</string>
     <string name="standby_photo_frame_empty_title">No Photos Found</string>
     <string name="standby_photo_frame_empty_desc">No photos found in your device gallery. Please take some photos or add them to your gallery.</string>
 

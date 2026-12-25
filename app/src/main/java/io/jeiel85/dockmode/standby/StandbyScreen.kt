@@ -44,6 +44,8 @@ import io.jeiel85.dockmode.standby.presets.SplitDashboardPreset
 import io.jeiel85.dockmode.standby.presets.WarmBedsidePreset
 import io.jeiel85.dockmode.standby.theme.StandbyThemeRegistry
 import io.jeiel85.dockmode.util.BurnInOffset
+import io.jeiel85.dockmode.util.GalleryPermission
+import io.jeiel85.dockmode.util.GalleryPermissionPrompt
 import java.util.Locale
 
 @Composable
@@ -52,8 +54,9 @@ fun StandbyScreen(
     onClockStyleChanged: (ClockStyle) -> Unit = {},
     @Suppress("UNUSED_PARAMETER") onThemeChanged: (String) -> Unit = {},
     onExit: () -> Unit = {},
-    // Null when the host cannot show a permission dialog (the screen saver).
-    onRequestGalleryPermission: (() -> Unit)? = null,
+    // The screen saver cannot show a permission dialog, so it is the default.
+    galleryPermissionPrompt: GalleryPermissionPrompt = GalleryPermissionPrompt.StartFromApp,
+    onRequestGalleryPermission: () -> Unit = {},
 ) {
     val configuration = LocalConfiguration.current
     val locale: Locale = configuration.locales.get(0) ?: Locale.getDefault()
@@ -77,6 +80,7 @@ fun StandbyScreen(
     val currentState by rememberUpdatedState(state)
     val currentOnClockStyleChanged by rememberUpdatedState(onClockStyleChanged)
     val currentOnExit by rememberUpdatedState(onExit)
+    val currentGalleryPermissionPrompt by rememberUpdatedState(galleryPermissionPrompt)
     val currentOnRequestGalleryPermission by rememberUpdatedState(onRequestGalleryPermission)
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
     val gestureModifier = Modifier.pointerInput(Unit) {
@@ -100,11 +104,13 @@ fun StandbyScreen(
     }.pointerInput(Unit) {
         detectTapGestures(
             onTap = {
-                val requestGalleryPermission = currentOnRequestGalleryPermission
-                val needsGalleryPermission = currentState.clockStyle == ClockStyle.PhotoFrame &&
-                    !currentState.galleryPermissionState
-                if (needsGalleryPermission && requestGalleryPermission != null) {
-                    requestGalleryPermission()
+                val shouldRequestGalleryPermission = GalleryPermission.shouldRequestOnTap(
+                    clockStyle = currentState.clockStyle,
+                    hasPermission = currentState.galleryPermissionState,
+                    prompt = currentGalleryPermissionPrompt,
+                )
+                if (shouldRequestGalleryPermission) {
+                    currentOnRequestGalleryPermission()
                 } else {
                     currentOnExit()
                 }
@@ -130,7 +136,7 @@ fun StandbyScreen(
                 state = state,
                 theme = theme,
                 locale = locale,
-                canRequestGalleryPermission = onRequestGalleryPermission != null,
+                galleryPermissionPrompt = galleryPermissionPrompt,
             )
         }
 
@@ -189,7 +195,7 @@ private fun RenderPreset(
     state: StandbyUiState,
     theme: StandbyThemePreset,
     locale: Locale,
-    canRequestGalleryPermission: Boolean,
+    galleryPermissionPrompt: GalleryPermissionPrompt,
 ) {
     when (clockStyle) {
         ClockStyle.Minimal -> MinimalClockPreset(state, theme, locale)
@@ -198,7 +204,7 @@ private fun RenderPreset(
         ClockStyle.SplitDashboard -> SplitDashboardPreset(state, theme, locale)
         ClockStyle.CalendarFocus -> CalendarBoardPreset(state, theme, locale)
         ClockStyle.BatteryDock -> BatteryDockPreset(state, theme, locale)
-        ClockStyle.PhotoFrame -> PhotoFramePreset(state, theme, locale, canRequestGalleryPermission)
+        ClockStyle.PhotoFrame -> PhotoFramePreset(state, theme, locale, galleryPermissionPrompt)
         ClockStyle.Digital -> DigitalClockPreset(state, theme, locale)
     }
 }

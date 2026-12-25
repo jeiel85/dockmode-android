@@ -41,6 +41,7 @@ import io.jeiel85.dockmode.standby.widgets.CalendarPreviewWidget
 import io.jeiel85.dockmode.standby.widgets.DateWidget
 import io.jeiel85.dockmode.standby.widgets.PhotoFrameEmptyWidget
 import io.jeiel85.dockmode.standby.widgets.TimeWidget
+import io.jeiel85.dockmode.util.GalleryPermissionPrompt
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -370,7 +371,7 @@ fun PhotoFramePreset(
     state: StandbyUiState,
     theme: StandbyThemePreset,
     locale: Locale,
-    canRequestGalleryPermission: Boolean,
+    galleryPermissionPrompt: GalleryPermissionPrompt,
     modifier: Modifier = Modifier,
 ) {
     var currentImageIndex by remember { mutableStateOf(0) }
@@ -417,7 +418,7 @@ fun PhotoFramePreset(
         } else {
             PhotoFrameEmptyWidget(
                 hasPermission = state.galleryPermissionState,
-                canRequestPermission = canRequestGalleryPermission,
+                permissionPrompt = galleryPermissionPrompt,
                 theme = theme,
             )
         }
