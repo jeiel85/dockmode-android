@@ -103,7 +103,7 @@ description: Android 충전 거치대를 시계, 위젯, 사진 액자로 바꾸
       <div class="asset">
         <img src="{{ '/screenshots/widgets.png' | relative_url }}" alt="DockMode Play Store 스크린샷 예시">
         <strong>스크린샷 세트</strong>
-        <p><code>play_store/screenshots/</code> · 1920 x 1080 PNG 8장</p>
+        <p><code>play_store/screenshots/</code> · 1919 x 1080 PNG 8장</p>
       </div>
     </div>
   </section>

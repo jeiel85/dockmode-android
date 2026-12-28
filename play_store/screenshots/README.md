@@ -1,8 +1,8 @@
 # Play Store 스크린샷
 
-Play Console > 스토어 등록정보 > 휴대전화 스크린샷에 올릴 이미지입니다. `ScreensTest`의 `store-1`~`store-8`을 복사한 것으로, 1920 x 1080 PNG입니다.
+Play Console > 스토어 등록정보 > 휴대전화 스크린샷에 올릴 이미지입니다. `ScreensTest`의 `store-1`~`store-8`을 복사한 것으로, 1919 x 1080 PNG입니다.
 
-1. 볼드 시계
+1. `01.png` 볼드 시계
 2. 아날로그·달력 위젯
 3. 하늘 시계, 해 질 녘
 4. 달·배터리 위젯

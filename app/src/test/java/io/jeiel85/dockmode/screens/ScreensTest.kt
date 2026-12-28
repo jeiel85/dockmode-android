@@ -77,7 +77,7 @@ class ScreensTest(private val shot: Shot) {
         private const val PHONE_UPRIGHT = "ko-rKR-w378dp-h840dp-port-notnight-420dpi"
         private const val PHONE_EN = "en-rUS-w840dp-h378dp-land-notnight-420dpi"
 
-        // 1920 x 1080: Google Play accepts screenshots up to twice as long as they are wide.
+        // 1919 x 1080: Google Play accepts screenshots up to twice as long as they are wide.
         private const val STORE = "ko-rKR-w853dp-h480dp-land-notnight-360dpi"
         private const val TABLET = "ko-rKR-w1024dp-h640dp-land-notnight-320dpi"
 
