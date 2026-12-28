@@ -126,14 +126,12 @@ private fun SecondDot(clock: StandbyClock, colors: AccentColors, size: Dp) {
 private fun EnglishWords(words: List<String>, colors: AccentColors, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.CenterStart) {
         val longest = words.maxOf { it.length }
-        val size = min(maxHeight / words.size / 1.12f, maxWidth / longest / 0.56f)
+        val size = min(maxHeight / words.size / 1.3f, maxWidth / longest / 0.56f)
         Column(Modifier.clearAndSetSemantics { contentDescription = words.joinToString(" ") }) {
             words.forEachIndexed { index, word ->
                 Text(
                     word,
-                    style = displayText(size, FontWeight.Bold, Outfit).let {
-                        it.copy(lineHeight = it.fontSize * 1.08f)
-                    },
+                    style = displayText(size, FontWeight.Bold, Outfit),
                     color = if (index == 0) colors.main else colors.soft,
                     maxLines = 1,
                 )

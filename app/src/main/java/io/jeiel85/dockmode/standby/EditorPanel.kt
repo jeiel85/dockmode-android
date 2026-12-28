@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.jeiel85.dockmode.R
 import io.jeiel85.dockmode.domain.model.ClockFace
@@ -43,6 +45,7 @@ import io.jeiel85.dockmode.domain.model.NightMode
 import io.jeiel85.dockmode.domain.model.StandbyPage
 import io.jeiel85.dockmode.domain.model.WidgetKind
 import io.jeiel85.dockmode.domain.model.WidgetSide
+import io.jeiel85.dockmode.standby.draw.LocalPixelShift
 import io.jeiel85.dockmode.standby.draw.StandbyClock
 import io.jeiel85.dockmode.standby.faces.ClockFaceView
 import io.jeiel85.dockmode.standby.faces.titleRes
@@ -73,7 +76,7 @@ internal fun EditorPanel(
     Column(
         modifier
             .clip(shape)
-            .background(Color(0xF5161618))
+            .background(Color(0xFC161618))
             .border(1.dp, Color.White.copy(alpha = 0.1f), shape)
             // Taps between the controls must not reach the screen behind and close the panel.
             .pointerInput(Unit) { detectTapGestures {} }
@@ -174,7 +177,10 @@ private fun FaceThumb(
                 .clip(shape)
                 .border(if (selected) 2.dp else 1.dp, if (selected) Paper else Color.White.copy(alpha = 0.14f), shape),
         ) {
-            ClockFaceView(face, clock, colors, state)
+            // Small enough that the burn-in movement would push the picture out of its frame.
+            CompositionLocalProvider(LocalPixelShift provides { IntOffset.Zero }) {
+                ClockFaceView(face, clock, colors, state)
+            }
         }
         Text(
             stringResource(face.titleRes()),

@@ -53,13 +53,16 @@ fun DialFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
         contentAlignment = Alignment.Center,
     ) {
         val unit = min(maxWidth, maxHeight)
-        if (maxWidth > maxHeight) {
+        val landscape = maxWidth > maxHeight
+        // Squarer screens get a smaller dial so that the date still fits beside it.
+        val dialSize = min(unit * 0.86f, maxWidth * 0.46f)
+        if (landscape) {
             Row(
                 Modifier.fillMaxSize().pixelShift().padding(horizontal = unit * 0.12f),
-                horizontalArrangement = Arrangement.spacedBy(unit * 0.14f, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(unit * 0.12f, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AnalogDial(clock, dial, Modifier.size(unit * 0.86f))
+                AnalogDial(clock, dial, Modifier.size(dialSize))
                 DialDate(clock, colors, state, unit, Alignment.Start, Modifier.weight(1f, fill = false))
             }
         } else {
@@ -86,19 +89,23 @@ private fun DialDate(
 ) {
     val minute by clock.rememberMinute()
     val locale = currentLocale()
-    Column(modifier, horizontalAlignment = align) {
-        Text(
-            Formatters.formatWeekday(minute, locale),
-            style = displayText(unit * 0.075f),
-            color = colors.main,
-            maxLines = 1,
-        )
-        Text(
-            Formatters.formatMonthDay(minute, locale),
-            style = displayText(unit * 0.15f, FontWeight.Bold),
-            color = Paper,
-            maxLines = 1,
-        )
-        StatusText(state, clock, unit * 0.058f, PaperDim, Modifier.padding(top = unit * 0.035f))
+    BoxWithConstraints(modifier) {
+        val date = Formatters.formatMonthDay(minute, locale)
+        val dateSize = min(unit * 0.15f, maxWidth / date.length / 0.62f)
+        Column(horizontalAlignment = align) {
+            Text(
+                Formatters.formatWeekday(minute, locale),
+                style = displayText(unit * 0.075f),
+                color = colors.main,
+                maxLines = 1,
+            )
+            Text(
+                date,
+                style = displayText(dateSize, FontWeight.Bold),
+                color = Paper,
+                maxLines = 1,
+            )
+            StatusText(state, clock, unit * 0.058f, PaperDim, Modifier.padding(top = unit * 0.035f))
+        }
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -27,12 +28,16 @@ val Outfit = FontFamily(
     Font(R.font.outfit_bold, FontWeight.Bold),
 )
 
+/** Korean lines break between words, not in the middle of one (where the system supports it). */
+val KeepWords = LineBreak.Paragraph.copy(wordBreak = LineBreak.WordBreak.Phrase)
+
 private fun style(size: TextUnit, line: TextUnit, weight: FontWeight, tracking: TextUnit = (-0.01).em) = TextStyle(
     fontFamily = Pretendard,
     fontWeight = weight,
     fontSize = size,
     lineHeight = line,
     letterSpacing = tracking,
+    lineBreak = KeepWords,
 )
 
 val DockModeTypography = Typography(

@@ -49,7 +49,7 @@ private fun WidgetContent(
     unit: Dp,
 ) {
     when (kind) {
-        WidgetKind.Analog -> AnalogWidget(clock, colors, unit)
+        WidgetKind.Analog -> AnalogWidget(clock, colors, state.isNight, unit)
         WidgetKind.Digital -> DigitalWidget(clock, colors, unit)
         WidgetKind.Moon -> MoonWidget(clock, colors, unit)
         WidgetKind.World -> WorldWidget(clock, colors, unit)

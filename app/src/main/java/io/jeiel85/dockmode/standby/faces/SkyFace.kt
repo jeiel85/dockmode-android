@@ -17,11 +17,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.min
+import androidx.compose.ui.util.lerp
 import io.jeiel85.dockmode.R
 import io.jeiel85.dockmode.standby.StandbyUiState
 import io.jeiel85.dockmode.standby.draw.RollingDigits
@@ -34,18 +37,20 @@ import io.jeiel85.dockmode.standby.draw.rememberMinuteTime
 import io.jeiel85.dockmode.util.MoonPhase
 import io.jeiel85.dockmode.util.SkyModel
 import kotlin.math.PI
+import kotlin.math.max
 import kotlin.math.sin
 import kotlin.random.Random
 
 /** A landscape whose light follows the time of day. */
 @Composable
 fun SkyFace(clock: StandbyClock, state: StandbyUiState, modifier: Modifier = Modifier) {
+    val surface = ImageBitmap.imageResource(R.drawable.moon)
     val time by clock.rememberMinuteTime()
     val minute by clock.rememberMinute()
     val sky = remember(time) { SkyModel.at(time.minuteOfDay) }
     val moon = remember(minute / 3_600_000L) { MoonPhase.at(minute) }
     val glyphs = rememberDigitGlyphs(R.font.outfit)
-    BoxWithConstraints(modifier.fillMaxSize().landscape(sky, moon)) {
+    BoxWithConstraints(modifier.fillMaxSize().landscape(sky, moon, surface)) {
         val unit = min(maxWidth, maxHeight)
         val landscape = maxWidth > maxHeight
         Column(
@@ -85,7 +90,7 @@ private val Stars = Random(7).let { random ->
     }
 }
 
-private fun Modifier.landscape(sky: SkyModel, moon: MoonPhase): Modifier = drawWithCache {
+private fun Modifier.landscape(sky: SkyModel, moon: MoonPhase, surface: ImageBitmap): Modifier = drawWithCache {
     val top = Color(sky.top)
     val middle = Color(sky.middle)
     val horizon = Color(sky.horizon)
@@ -94,7 +99,8 @@ private fun Modifier.landscape(sky: SkyModel, moon: MoonPhase): Modifier = drawW
     val unit = size.minDimension
     // The body travels over the right part of the picture, clear of the digits on the left.
     val body = if (size.width > size.height) {
-        Offset(size.width * (0.56f + 0.36f * sky.path), ground - unit * (0.02f + 0.56f * sky.altitude))
+        val start = max(size.width * 0.56f, unit * 1.32f)
+        Offset(lerp(start, size.width * 0.92f, sky.path), ground - unit * (0.02f + 0.56f * sky.altitude))
     } else {
         Offset(size.width * (0.14f + 0.72f * sky.path), ground - size.height * (0.02f + 0.30f * sky.altitude))
     }
@@ -103,7 +109,11 @@ private fun Modifier.landscape(sky: SkyModel, moon: MoonPhase): Modifier = drawW
     onDrawBehind {
         drawRect(air)
         if (sky.stars > 0f) drawStars(sky.stars, unit)
-        if (sky.isDay) drawSun(body, unit, horizon, sky.altitude) else drawMoonlight(body, unit, moon, sky.altitude)
+        if (sky.isDay) {
+            drawSun(body, unit, horizon, sky.altitude)
+        } else {
+            drawMoonlight(body, unit, moon, sky.altitude, surface)
+        }
         ridges.forEachIndexed { layer, path ->
             val depth = (layer + 1) / ridges.size.toFloat()
             val tone = lerp(lerp(horizon, middle, 0.45f), night, 0.20f + 0.70f * depth)
@@ -130,11 +140,17 @@ private fun DrawScope.drawSun(at: Offset, unit: Float, horizon: Color, altitude:
     drawCircle(lerp(warm, Color.White, 0.55f), unit * 0.066f, at)
 }
 
-private fun DrawScope.drawMoonlight(at: Offset, unit: Float, moon: MoonPhase, altitude: Float) {
+private fun DrawScope.drawMoonlight(
+    at: Offset,
+    unit: Float,
+    moon: MoonPhase,
+    altitude: Float,
+    surface: ImageBitmap,
+) {
     val glow = Color(0xFFC9D6FF)
     val strength = (0.12f + 0.22f * moon.illumination.toFloat()) * (0.4f + 0.6f * altitude)
     drawGlow(glow, strength, at, unit * 0.42f)
-    drawMoon(at, unit * 0.075f, moon)
+    drawMoon(surface, at, unit * 0.075f, moon)
 }
 
 /** One hill line; farther layers are smoother and higher. */
@@ -159,7 +175,10 @@ private fun ridge(size: Size, ground: Float, layer: Int): Path {
     }
 }
 
+private val GlowSteps = listOf(1f, 0.66f, 0.36f, 0.15f, 0.04f, 0f)
+
 private fun DrawScope.drawGlow(color: Color, strength: Float, at: Offset, radius: Float) {
-    val fade = listOf(color.copy(alpha = strength), color.copy(alpha = 0f))
+    // Falls off quickly at first and then slowly, so that the rim of the circle cannot be seen.
+    val fade = GlowSteps.map { color.copy(alpha = strength * it) }
     drawCircle(Brush.radialGradient(fade, at, radius), radius, at)
 }

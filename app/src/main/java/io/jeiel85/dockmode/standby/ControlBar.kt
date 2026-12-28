@@ -49,7 +49,7 @@ import io.jeiel85.dockmode.ui.theme.Paper
 import io.jeiel85.dockmode.ui.theme.PaperDim
 import kotlinx.coroutines.delay
 
-private val Glass = Color(0xF01B1B1E)
+private val Glass = Color(0xFA1B1B1E)
 private val GlassEdge = Color(0x1FFFFFFF)
 
 @Composable

@@ -7,51 +7,48 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun BatteryGlyph(level: Int, charging: Boolean, color: Color, height: Dp, modifier: Modifier = Modifier) {
-    Canvas(
-        modifier
-            .size(height * 2.05f, height)
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
-    ) {
-        val stroke = size.height * 0.1f
-        val body = Size(size.width * 0.9f, size.height)
-        drawRoundRect(
-            color.copy(alpha = color.alpha * 0.5f),
-            Offset(stroke / 2, stroke / 2),
-            Size(body.width - stroke, body.height - stroke),
-            CornerRadius(size.height * 0.3f),
-            Stroke(stroke),
-        )
-        drawRoundRect(
-            color.copy(alpha = color.alpha * 0.5f),
-            Offset(body.width + stroke * 0.5f, size.height * 0.33f),
-            Size(size.width * 0.06f, size.height * 0.34f),
-            CornerRadius(stroke),
-        )
-        val inset = stroke * 2
-        drawRoundRect(
-            color,
-            Offset(inset, inset),
-            Size((body.width - inset * 2) * (level / 100f).coerceIn(0.06f, 1f), body.height - inset * 2),
-            CornerRadius(size.height * 0.16f),
-        )
-        if (charging) {
-            val bolt = boltPath(Offset(body.width / 2, body.height / 2), size.height * 1.02f)
-            drawPath(bolt, Color.Black, style = Stroke(stroke * 1.6f), blendMode = BlendMode.Clear)
-            drawPath(bolt, color)
-        }
+    val boltSpace = if (charging) height * 0.72f else 0.dp
+    Canvas(modifier.size(boltSpace + height * 2.05f, height)) {
+        if (charging) drawPath(boltPath(Offset(size.height * 0.26f, size.height / 2), size.height), color)
+        translate(left = boltSpace.toPx()) { drawBattery(level, color, height.toPx()) }
     }
+}
+
+private fun DrawScope.drawBattery(level: Int, color: Color, height: Float) {
+    val width = height * 2.05f
+    val stroke = height * 0.1f
+    val body = Size(width * 0.9f, height)
+    drawRoundRect(
+        color.copy(alpha = color.alpha * 0.5f),
+        Offset(stroke / 2, stroke / 2),
+        Size(body.width - stroke, body.height - stroke),
+        CornerRadius(height * 0.3f),
+        Stroke(stroke),
+    )
+    drawRoundRect(
+        color.copy(alpha = color.alpha * 0.5f),
+        Offset(body.width + stroke * 0.5f, height * 0.33f),
+        Size(width * 0.06f, height * 0.34f),
+        CornerRadius(stroke),
+    )
+    val inset = stroke * 2
+    drawRoundRect(
+        color,
+        Offset(inset, inset),
+        Size((body.width - inset * 2) * (level / 100f).coerceIn(0.06f, 1f), body.height - inset * 2),
+        CornerRadius(height * 0.16f),
+    )
 }
 
 fun boltPath(center: Offset, height: Float): Path {

@@ -237,8 +237,9 @@ internal fun BatteryWidget(clock: StandbyClock, battery: BatteryStatus, unit: Dp
                 drawArc(color.copy(alpha = 0.14f), 0f, 360f, false, inset, arc, style = Stroke(width))
                 rotate(-90f) {
                     val start = lerp(color, Color.Black, 0.35f)
-                    val end = sweep.coerceIn(0.01f, 0.99f)
-                    val brush = Brush.sweepGradient(0f to start, end to color, 1f to color)
+                    val end = sweep.coerceIn(0.01f, 0.96f)
+                    // The round cap sticks out before 0, so the last part of the circle has the starting colour.
+                    val brush = Brush.sweepGradient(0f to start, end to color, 0.97f to color, 0.971f to start)
                     drawArc(brush, 0f, 360f * sweep, false, inset, arc, style = Stroke(width, cap = StrokeCap.Round))
                 }
                 if (charging) {

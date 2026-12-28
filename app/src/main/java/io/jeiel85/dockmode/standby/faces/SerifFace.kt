@@ -2,7 +2,6 @@ package io.jeiel85.dockmode.standby.faces
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,14 +47,19 @@ fun SerifFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             DateText(clock, unit * 0.058f, colors.soft)
-            RollingDigits(
-                text = digits,
-                glyphs = glyphs,
-                brush = { if (digits.getOrNull(it) == ':') colonInk else ink },
-                tracking = 0.05f,
-                modifier = Modifier.fillMaxWidth().height(if (landscape) unit * 0.46f else unit * 0.36f),
-            )
-            Box(Modifier.size(unit * 0.12f, unit * 0.005f).background(colors.main.copy(alpha = 0.6f)))
+            if (landscape) {
+                RollingDigits(
+                    text = digits,
+                    glyphs = glyphs,
+                    brush = { if (digits.getOrNull(it) == ':') colonInk else ink },
+                    tracking = 0.05f,
+                    modifier = Modifier.fillMaxWidth().height(unit * 0.5f),
+                )
+            } else {
+                val line = Modifier.fillMaxWidth().height(unit * 0.52f)
+                RollingDigits(digits.substringBefore(':'), glyphs, { ink }, line, tracking = 0.05f)
+                RollingDigits(digits.substringAfter(':'), glyphs, { colonInk }, line, tracking = 0.05f)
+            }
             StatusText(state, clock, unit * 0.052f, colors.soft.copy(alpha = 0.75f))
         }
     }

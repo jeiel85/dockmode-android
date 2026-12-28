@@ -24,13 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -57,20 +58,31 @@ import io.jeiel85.dockmode.util.WorldCities
 import kotlin.math.roundToInt
 
 @Composable
-internal fun AnalogWidget(clock: StandbyClock, colors: AccentColors, unit: Dp) {
-    val dial = remember(colors) {
-        DialColors(
-            faceCenter = Color(0xFFFBF9F5),
-            faceEdge = Color(0xFFE9E5DD),
-            rim = Color.White,
-            mark = Color(0xFF19191C),
-            markDim = Color(0xFF19191C).copy(alpha = 0.35f),
-            hand = Color(0xFF19191C),
-            second = if (colors.main.isNearWhite()) Color(0xFFE8452C) else colors.main,
-        )
-    }
+internal fun AnalogWidget(clock: StandbyClock, colors: AccentColors, night: Boolean, unit: Dp) {
+    val dial = remember(colors, night) { if (night) nightDial() else dayDial(colors) }
     AnalogDial(clock, dial, Modifier.size(unit * 0.88f))
 }
+
+/** A white dial would light up a dark bedroom, so at night only the marks and the hands are bright. */
+private fun nightDial() = DialColors(
+    faceCenter = Color(0xFF1C1C1F),
+    faceEdge = Color(0xFF0C0C0E),
+    rim = Color.White.copy(alpha = 0.25f),
+    mark = Paper,
+    markDim = Paper.copy(alpha = 0.4f),
+    hand = Paper,
+    second = PaperDim,
+)
+
+private fun dayDial(colors: AccentColors) = DialColors(
+    faceCenter = Color(0xFFFBF9F5),
+    faceEdge = Color(0xFFE9E5DD),
+    rim = Color.White,
+    mark = Color(0xFF19191C),
+    markDim = Color(0xFF19191C).copy(alpha = 0.35f),
+    hand = Color(0xFF19191C),
+    second = if (colors.main.isNearWhite()) Color(0xFFE8452C) else colors.main,
+)
 
 private fun Color.isNearWhite() = red > 0.85f && green > 0.85f && blue > 0.8f
 
@@ -93,7 +105,13 @@ internal fun DigitalWidget(clock: StandbyClock, colors: AccentColors, unit: Dp) 
         val track = Path().apply {
             // Starts at the top centre and runs clockwise.
             val box = Rect(Offset.Zero, size)
-            addRoundRect(RoundRect(box, radius))
+            val r = radius.x * 2
+            moveTo(box.center.x, 0f)
+            arcTo(Rect(box.right - r, 0f, box.right, r), -90f, 90f, false)
+            arcTo(Rect(box.right - r, box.bottom - r, box.right, box.bottom), 0f, 90f, false)
+            arcTo(Rect(0f, box.bottom - r, r, box.bottom), 90f, 90f, false)
+            arcTo(Rect(0f, 0f, r, r), 180f, 90f, false)
+            close()
         }
         drawPath(track, Color.White.copy(alpha = 0.07f), style = Stroke(width))
         val measure = PathMeasure().apply { setPath(track, false) }
@@ -115,6 +133,7 @@ internal fun DigitalWidget(clock: StandbyClock, colors: AccentColors, unit: Dp) 
             text = time.digits(clock.is24Hour),
             glyphs = glyphs,
             brush = { SolidColor(Paper) },
+            tracking = 0.09f,
             modifier = Modifier.fillMaxWidth().height(unit * 0.32f),
         )
         Text(Formatters.formatMonthDay(minute, locale), style = displayText(unit * 0.075f), color = PaperDim)
@@ -125,12 +144,13 @@ internal fun DigitalWidget(clock: StandbyClock, colors: AccentColors, unit: Dp) 
 internal fun MoonWidget(clock: StandbyClock, colors: AccentColors, unit: Dp) {
     val minute by clock.rememberMinute()
     val phase = remember(minute / 3_600_000L) { MoonPhase.at(minute) }
+    val surface = ImageBitmap.imageResource(R.drawable.moon)
     Column(
         Modifier.fillMaxSize().padding(unit * 0.07f),
         verticalArrangement = Arrangement.spacedBy(unit * 0.05f, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Canvas(Modifier.size(unit * 0.6f)) { drawMoon(center, size.minDimension / 2, phase) }
+        Canvas(Modifier.size(unit * 0.6f)) { drawMoon(surface, center, size.minDimension / 2, phase) }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(unit * 0.03f),
