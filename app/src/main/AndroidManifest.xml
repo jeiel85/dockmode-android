@@ -3,8 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.READ_CALENDAR" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <application
         android:name=".DockModeApplication"
@@ -34,18 +32,23 @@
             android:exported="false"
             android:label="@string/standby_title"
             android:launchMode="singleTask"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="fullUser"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale"
-            android:theme="@style/Theme.DockMode.Standby">
-            <!--
-                targetSdk 36부터 Android 16 대화면(최소 폭 600dp 이상)에서는 screenOrientation이 무시된다.
-                대기 화면 프리셋은 가로 배치만 검증했으므로 이 Activity만 기존 가로 고정을 유지한다.
-                이 옵트아웃은 targetSdk 37에서 사라진다. 프리셋을 세로·임의 창 크기에 맞춘 뒤 제거한다(TASKS.md).
-            -->
-            <property
-                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
-                android:value="true" />
-        </activity>
+            android:theme="@style/Theme.DockMode.Standby" />
+
+        <!-- Brings the photo picker to devices that do not have it built in. -->
+        <service
+            android:name="com.google.android.gms.metadata.ModuleDependencies"
+            android:enabled="false"
+            android:exported="false"
+            tools:ignore="MissingClass">
+            <intent-filter>
+                <action android:name="com.google.android.gms.metadata.MODULE_DEPENDENCIES" />
+            </intent-filter>
+            <meta-data
+                android:name="photopicker_activity:0:required"
+                android:value="" />
+        </service>
 
         <service
             android:name=".standby.StandbyDreamService"

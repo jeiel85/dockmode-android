@@ -42,29 +42,28 @@ Artifact prefix: dockmode
   https://developer.android.com/training/permissions/requesting
 - SensorManager 및 Sensor.TYPE_LIGHT 하드웨어 조도 센서를 통해 주변 밝기 값을 실시간 측정할 수 있다.  
   https://developer.android.com/reference/android/hardware/Sensor
-- Android 13(API 33) 이상에서는 미디어 이미지 쿼리를 위해 `READ_MEDIA_IMAGES` 권한이 필요하며, 이전 버전은 `READ_EXTERNAL_STORAGE` 권한을 사용한다.  
-  https://developer.android.com/about/versions/13/behavior-changes-13#granular-media-permissions
+- 사진은 시스템 사진 선택 도구로 고른 것만 읽으므로 사진 권한이 필요 없다.  
+  https://developer.android.com/training/data-storage/shared/photopicker
 
 ## 3. 모듈 구조
 
 ```text
-app/
-  src/main/java/io/jeiel85/dockmode/
-    MainActivity.kt
-    standby/StandbyActivity.kt
-    standby/StandbyDreamService.kt
-    standby/StandbyScreen.kt
-    home/HomeScreen.kt
-    settings/SettingsScreen.kt
-    domain/model/
-    domain/usecase/
-    data/calendar/CalendarRepository.kt
-    data/battery/BatteryStateRepository.kt
-    data/settings/SettingsRepository.kt
-    data/gallery/GalleryRepository.kt
-    data/sensor/LightSensorRepository.kt
-    ui/theme/
-    util/
+app/src/main/java/io/jeiel85/dockmode/
+  MainActivity.kt
+  home/, settings/            홈과 설정 화면
+  permission/SystemRequests.kt 캘린더 권한, 사진 선택 도구, 시스템 설정 열기
+  standby/
+    StandbyActivity.kt, StandbyDreamService.kt   두 실행 방식
+    StandbyRoute.kt, StandbyViewModel.kt         상태 연결, 야간 밝기
+    StandbyScreen.kt                             세 화면, 손동작, 버튼 막대, 꾸미기 창
+    pages/    위젯·사진·시계 화면
+    faces/    시계 6종
+    widgets/  위젯 8종
+    draw/     숫자 글리프, 야간 색조, 번인 방지, 공용 도형
+  data/       calendar, battery, alarm, sensor, screensaver, settings
+  domain/model/
+  ui/parts/, ui/theme/
+  util/       시각·달·달력·하늘 계산 (Android 화면과 무관한 순수 함수)
 ```
 
 ## 4. 아키텍처
@@ -97,25 +96,11 @@ Android Platform APIs: Calendar Provider, BatteryManager, DataStore, DreamServic
 역할:
 
 - 사용자가 직접 실행하는 전체화면 대기 화면
-- 가로모드 고정
+- 방향 고정 없음 (`fullUser`)
 - 화면 켜짐 유지
 - 시스템 바 숨김
 
-핵심 구현:
-
-```kotlin
-class StandbyActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        setContent {
-            DockModeTheme {
-                StandbyRoute(mode = StandbyLaunchMode.Activity)
-            }
-        }
-    }
-}
-```
+화면 켜짐은 설정값에 따라 `View.keepScreenOn`으로 적용하고, 야간 화면일 때 창 밝기를 낮춘다.
 
 ### 5.3 StandbyDreamService
 
@@ -125,27 +110,7 @@ class StandbyActivity : ComponentActivity() {
 - `ComposeView`를 통해 StandbyScreen 재사용
 - Dream lifecycle에 맞춰 리소스 시작/정리
 
-핵심 구현:
-
-```kotlin
-class StandbyDreamService : DreamService() {
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        isInteractive = true
-        isFullscreen = true
-        setScreenBright(false)
-        setContentView(
-            ComposeView(this).apply {
-                setContent {
-                    DockModeTheme {
-                        StandbyRoute(mode = StandbyLaunchMode.Dream)
-                    }
-                }
-            }
-        )
-    }
-}
-```
+권한 요청과 사진 선택은 할 수 없으므로 `StandbyRoute(mode = Dream)`에서 해당 동작을 넘기지 않는다. 닫기는 `wakeUp()`을 쓴다.
 
 ### 5.4 CalendarRepository
 
@@ -190,14 +155,14 @@ enum class ChargingState {
 역할:
 
 - DataStore Preferences로 사용자 설정 저장
-- 시계 스타일, 테마 스타일, 일정 표시 여부, 야간 모드, 번인 방지, 화면 유지, 조도 센서 야간 모드 및 4단계 감도 설정 관리
+- 화면·시계·강조색·칸별 위젯·야간 모드·번인 방지·화면 유지·고른 사진 URI 관리
+- 새 키가 없으면 `LegacySettings`로 1.x 값을 옮겨 읽음 (ADR-014)
 
-### 5.7 GalleryRepository
+### 5.7 NextAlarmRepository
 
 역할:
 
-- 갤러리 미디어 접근 권한 유효성 체크
-- ContentResolver를 활용하여 기기 내부의 미디어 이미지 폴더의 고유 URI 목록을 비동기(IO Dispatcher) 쿼리
+- `AlarmManager.nextAlarmClock`으로 다음 알람 시각만 읽고, 바뀌면 다시 알림
 
 ### 5.8 LightSensorRepository
 
@@ -205,14 +170,12 @@ enum class ChargingState {
 
 - `Sensor.TYPE_LIGHT` 하드웨어 조도 센서를 lifecycle-safe한 flow 스트림으로 감지
 - `callbackFlow` 래퍼 내에서 리스너가 등록되고, flow 종료 및 수명주기 해제 시 `unregisterListener`를 완벽히 수행하여 누수 방지
-- 센서 미지원 디바이스를 위해 기본 999.0f lux 방출 Fallback 지원
+- 센서가 없으면 `isAvailable`이 false이고, 설정 화면이 자동 전환을 쓸 수 없다고 안내
 
 ## 6. Manifest 설계
 
 ```xml
 <uses-permission android:name="android.permission.READ_CALENDAR" />
-<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
 <application
     android:theme="@style/Theme.DockMode">
@@ -220,7 +183,7 @@ enum class ChargingState {
     <activity
         android:name=".standby.StandbyActivity"
         android:exported="false"
-        android:screenOrientation="landscape" />
+        android:screenOrientation="fullUser" />
 
     <activity
         android:name=".MainActivity"
@@ -249,25 +212,7 @@ enum class ChargingState {
 
 ## 7. UI 상태 모델
 
-```kotlin
-data class StandbyUiState(
-    val nowMillis: Long = System.currentTimeMillis(),
-    val chargingState: ChargingState = ChargingState.Unknown,
-    val clockStyle: ClockStyle = ClockStyle.Minimal,
-    val selectedThemeId: String = "midnight_glass",
-    val showCalendar: Boolean = true,
-    val burnInGuard: Boolean = true,
-    val calendarPermissionState: CalendarPermissionState = CalendarPermissionState.Unknown,
-    val nextEvent: CalendarEventSummary? = null,
-    val todayEvents: List<CalendarEventSummary> = emptyList(),
-    val calendarLoadFailed: Boolean = false,
-    val isLoadingEvents: Boolean = false,
-    val galleryImages: List<android.net.Uri> = emptyList(),
-    val autoNightModeByLightSensor: Boolean = false,
-    val lightSensorSensitivityLux: Int = 10,
-    val isSensorNightActive: Boolean = false,
-)
-```
+`StandbyUiState`(`standby/StandbyUiState.kt`)가 설정, 배터리, 오늘 일정, 다음 알람, 야간 여부를 담는다. 현재 시각은 따로 `StandbyClock`으로 넘겨, 초가 바뀔 때 초를 그리는 곳만 다시 그린다.
 
 ## 8. 권한 정책
 
@@ -292,12 +237,10 @@ data class StandbyUiState(
 - 충전 상태 매핑
 - 설정 저장/복원
 
-### Instrumented Test
+### 화면 이미지 테스트
 
-- StandbyScreen 렌더링
-- 권한 없음 상태 UI
-- 일정 없음 상태 UI
-- SettingsScreen 설정 토글
+- `ScreensTest`가 모든 시계·위젯·설정 화면을 휴대전화 가로·세로와 태블릿 크기로 그려 `app/build/screens`에 저장
+- 그리다 오류가 나면 실패하고, 모양은 CI의 `dockmode-screens` 산출물로 확인
 
 ### Manual Test
 

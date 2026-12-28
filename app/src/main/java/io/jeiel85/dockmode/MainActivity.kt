@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import io.jeiel85.dockmode.home.HomeScreen
-import io.jeiel85.dockmode.settings.SettingsScreen
+import io.jeiel85.dockmode.home.HomeRoute
+import io.jeiel85.dockmode.settings.SettingsRoute
 import io.jeiel85.dockmode.standby.StandbyActivity
 import io.jeiel85.dockmode.ui.theme.DockModeTheme
 
@@ -49,14 +49,14 @@ fun AppNavigation(
         modifier = Modifier.fillMaxSize(),
     ) {
         composable(ROUTE_HOME) {
-            HomeScreen(
+            HomeRoute(
                 appContainer = appContainer,
                 onStartStandby = onStartStandby,
                 onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
             )
         }
         composable(ROUTE_SETTINGS) {
-            SettingsScreen(
+            SettingsRoute(
                 appContainer = appContainer,
                 onBack = { navController.popBackStack() },
             )

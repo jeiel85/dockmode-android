@@ -33,14 +33,31 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x ./gradlew
 
-      - name: Lint
-        run: ./gradlew ktlintCheck detekt
-
       - name: Unit test
         run: ./gradlew testDebugUnitTest
 
+      - name: Upload screen images drawn by the tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dockmode-screens
+          path: app/build/screens/*.png
+          if-no-files-found: warn
+
+      # Runs even when a test failed, so one push reports every problem.
+      - name: Lint
+        if: success() || failure()
+        run: ./gradlew ktlintCheck detekt --continue
+
       - name: Assemble debug APK
         run: ./gradlew assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dockmode-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 
       - name: Decode upload keystore (when secrets present)
         id: keystore

@@ -207,7 +207,26 @@
 - CI(`ktlintCheck detekt`, `testDebugUnitTest`, `assembleDebug`, `assembleRelease bundleRelease`) 통과
 - 실기기 확인 결과를 HISTORY에 기록 (후속)
 
+## Milestone 11: 대기 화면 재설계 (v2.0.0)
+
+- [x] 위젯·사진·시계 세 화면과 좌우·위아래 밀기
+- [x] 시계 6종, 위젯 8종, 강조색 8가지
+- [x] 길게 눌러 여는 꾸미기 창, 눌러 여는 버튼 막대
+- [x] 조도 센서 야간 화면(붉은 색조, 낮은 밝기)
+- [x] 사진 선택 도구로 전환하고 사진 권한 제거
+- [x] 세로 방향 배치, 가로 고정과 옵트아웃 제거
+- [x] 1.x 설정 이전
+- [x] 화면 이미지 테스트(`ScreensTest`)
+- [x] 태블릿(TB320FC, 2026-12-28) 확인: 대기 화면 시작, 화면·시계 밀기, 버튼 막대, 꾸미기 창, 뒤로 가기, 조도 센서 야간 전환과 복귀
+- [x] 태블릿에서 이어서 확인: 사진 선택과 재시작 뒤 유지, 가로·세로 회전, 야간 창 밝기 2% 적용
+- [ ] 실기기 확인: 스크린세이버 시작·종료(adb로 켤 수 없음), 어두운 방에서 야간 밝기가 알맞은지, 밤새 켜 두기
+- [x] 태블릿 확인 뒤 고친 것 다시 보기: 꾸미기 중 야간 색조 해제, 세로 볼드 가운데 배치, 홈 미리보기 동기화
+- [x] 저장소의 스토어·README 스크린샷 교체
+- [ ] Play Console 등록정보 교체
+
 ## 후속 작업 후보
+
+- [ ] 재생 중인 음악 위젯 검토: 알림 접근 권한 필요
 
 - [ ] 날씨 API 연동 검토: 네트워크 권한과 외부 API 승인 필요
 - [x] 사진 프레임 모드 검토: 미디어 권한 정책 검토 필요 (Milestone 8 완수)
@@ -219,17 +238,16 @@
 - [ ] 실기기 DreamService 검증 결과 HISTORY 기록
 - [x] 앱 아이콘 디자인 정식 작업 (`play_store/graphics/app-icon-512.png`, 런처 벡터 동기화)
 - [ ] Play Store 출시 전 앱명 `DockMode` 상표/중복 검토
-- [ ] 포토 프레임 사진 접근 방식 결정: 사진 권한 유지(Play Console의 사진·동영상 권한 선언 요구 확인) 또는 Photo Picker로 전환
-- [ ] 화면을 어둡게 하는 야간 저휘도 기능을 다시 넣을지 결정 (ADR-013)
-- [ ] 대기 화면에 '다음 일정'을 표시할지 결정 (`StandbyUiState.nextEvent`는 계산만 하고 화면에 쓰지 않음)
-- [ ] 시계 12/24시간 표기를 시스템 설정에 맞출지 결정 (현재 항상 24시간제)
-- [ ] 포토 프레임이 읽는 사진 수 상한 검토 (현재 기기의 모든 사진 URI를 메모리에 올림)
-- [ ] README·스토어 스크린샷을 현재 8종 스타일 기준으로 다시 캡처 (지금 캡처는 이전 3종 디자인)
+- [x] (v2.0.0) 포토 프레임 사진 접근 방식 결정: 사진 권한 유지(Play Console의 사진·동영상 권한 선언 요구 확인) 또는 Photo Picker로 전환
+- [x] (v2.0.0) 화면을 어둡게 하는 야간 저휘도 기능을 다시 넣을지 결정 (ADR-013)
+- [x] (v2.0.0) 대기 화면에 '다음 일정'을 표시할지 결정 (`StandbyUiState.nextEvent`는 계산만 하고 화면에 쓰지 않음)
+- [x] (v2.0.0) 시계 12/24시간 표기를 시스템 설정에 맞출지 결정 (현재 항상 24시간제)
+- [x] (v2.0.0) 포토 프레임이 읽는 사진 수 상한 검토 (현재 기기의 모든 사진 URI를 메모리에 올림)
 - [ ] Play Console 스토어 등록정보를 `play_store/listing/`의 새 문구로 교체
-- [ ] 쓰이지 않는 코드·문자열 정리 (`settings_clock_style_minimal`/`_digital`/`_calendar`, `standby_next_event_label`, `action_cancel`, `action_grant`, `BatteryStateRepository.currentChargingState()`)
+- [x] (v2.0.0) 쓰이지 않는 코드·문자열 정리 (`settings_clock_style_minimal`/`_digital`/`_calendar`, `standby_next_event_label`, `action_cancel`, `action_grant`, `BatteryStateRepository.currentChargingState()`)
 - [x] `window.statusBarColor`/`navigationBarColor` deprecation 대응 (WindowInsetsController 기반 대체)
 - [ ] 새 디자인 라이트 모드 경로 검증 (현재 dark 기본값)
 - [x] 리뉴얼 디자인 스크린샷을 README/Play Store 리소스에 반영
 - [ ] Play Console 거부 시 스크린샷 정확히 2:1 비율로 패딩하여 재업로드
-- [ ] 대기 화면 프리셋을 세로 방향·임의 창 크기에 맞게 고친 뒤 `StandbyActivity`의 `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` 옵트아웃 제거 (targetSdk 37 전까지, ADR-012)
+- [x] (v2.0.0) 대기 화면 프리셋을 세로 방향·임의 창 크기에 맞게 고친 뒤 `StandbyActivity`의 `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` 옵트아웃 제거 (targetSdk 37 전까지, ADR-012)
 - [ ] Android 16 실기기에서 targetSdk 36 동작 확인: 홈·설정 화면 시스템 바 여백, 대기 화면 컷아웃 겹침, 뒤로 가기 제스처(설정→홈, 대기 화면→홈), 스크린세이버 뒤로 가기 종료, 태블릿·폴더블에서 대기 화면 가로 고정 유지

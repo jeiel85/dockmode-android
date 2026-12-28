@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.Build
 import io.jeiel85.dockmode.domain.model.BatteryStatus
 import io.jeiel85.dockmode.domain.model.ChargingState
 import kotlinx.coroutines.channels.awaitClose
@@ -19,13 +20,20 @@ class BatteryStateRepository(private val context: Context) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
-                trySend(intent.toBatteryStatus())
+                trySend(intent.toBatteryStatus().withTimeToFull())
             }
         }
         val sticky = context.registerReceiver(receiver, filter)
-        trySend(sticky.toBatteryStatus())
+        trySend(sticky.toBatteryStatus().withTimeToFull())
         awaitClose { runCatching { context.unregisterReceiver(receiver) } }
     }.distinctUntilChanged()
+
+    private fun BatteryStatus.withTimeToFull(): BatteryStatus {
+        if (chargingState != ChargingState.Charging || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return this
+        val manager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        // -1 when the system cannot estimate it yet, 0 right before it reports full.
+        return copy(millisToFull = manager.computeChargeTimeRemaining().takeIf { it > 0L })
+    }
 
     fun observeChargingState(): Flow<ChargingState> =
         observeBatteryStatus().map { it.chargingState }.distinctUntilChanged()

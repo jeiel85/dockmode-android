@@ -1,565 +1,333 @@
 package io.jeiel85.dockmode.home
 
-import android.Manifest
-import android.app.Activity
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Monitor
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.jeiel85.dockmode.AppContainer
 import io.jeiel85.dockmode.R
-import io.jeiel85.dockmode.domain.model.CalendarPermissionState
-import io.jeiel85.dockmode.domain.model.ChargingState
-
-private val SuccessGreen = Color(0xFF10B981)
+import io.jeiel85.dockmode.data.screensaver.ScreenSaverStatus
+import io.jeiel85.dockmode.data.screensaver.readScreenSaverStatus
+import io.jeiel85.dockmode.domain.model.Accent
+import io.jeiel85.dockmode.domain.model.ClockFace
+import io.jeiel85.dockmode.permission.openAppSettings
+import io.jeiel85.dockmode.permission.openScreenSaverSettings
+import io.jeiel85.dockmode.permission.rememberCalendarRequest
+import io.jeiel85.dockmode.permission.rememberPhotoPicker
+import io.jeiel85.dockmode.standby.draw.StandbyClock
+import io.jeiel85.dockmode.standby.faces.ClockFaceView
+import io.jeiel85.dockmode.standby.faces.titleRes
+import io.jeiel85.dockmode.standby.faces.usesAccent
+import io.jeiel85.dockmode.ui.parts.AccentPicker
+import io.jeiel85.dockmode.ui.parts.LinkRow
+import io.jeiel85.dockmode.ui.parts.RowDivider
+import io.jeiel85.dockmode.ui.parts.RowGroup
+import io.jeiel85.dockmode.ui.theme.DockModeTheme
+import io.jeiel85.dockmode.ui.theme.Good
+import io.jeiel85.dockmode.ui.theme.Ink
+import io.jeiel85.dockmode.ui.theme.Paper
+import io.jeiel85.dockmode.ui.theme.PaperDim
+import io.jeiel85.dockmode.ui.theme.colors
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 @Composable
-fun HomeScreen(
-    appContainer: AppContainer,
-    onStartStandby: () -> Unit,
-    onOpenSettings: () -> Unit,
-) {
+fun HomeRoute(appContainer: AppContainer, onStartStandby: () -> Unit, onOpenSettings: () -> Unit) {
     val viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory(appContainer))
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val loaded by viewModel.uiState.collectAsStateWithLifecycle()
+    val now = viewModel.now.collectAsStateWithLifecycle()
     val context = LocalContext.current
-
-    // The permission can change while the app is in the background (system settings), so re-check on every resume.
+    val clock = remember(context) { StandbyClock({ now.value }, DateFormat.is24HourFormat(context)) }
+    var saver by remember { mutableStateOf(readScreenSaverStatus(context)) }
     LifecycleResumeEffect(viewModel) {
-        viewModel.refreshPermissionState()
+        viewModel.refreshPermission()
+        saver = readScreenSaverStatus(context)
         onPauseOrDispose {}
     }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        val activity = context as? Activity
-        val shouldShowRationale = activity?.let {
-            ActivityCompat.shouldShowRequestPermissionRationale(
-                it,
-                Manifest.permission.READ_CALENDAR,
-            )
-        } ?: false
-        viewModel.onPermissionResult(granted, shouldShowRationale)
+    val calendar = rememberCalendarRequest(viewModel::refreshPermission)
+    val state = loaded
+    val photos = rememberPhotoPicker(state?.preview?.settings?.photos.orEmpty(), viewModel::setPhotos)
+    if (state == null) {
+        Box(Modifier.fillMaxSize().background(Ink))
+        return
     }
-
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            HeaderBlock()
-
-            ChargingStatusCard(state.chargingState)
-
-            Button(
-                onClick = onStartStandby,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-                    .testTag("start_standby_button"),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(id = R.string.home_start_standby),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                        ),
-                    )
-                }
-            }
-
-            CalendarPermissionCard(
-                state = state.calendarPermissionState,
-                onRequest = { permissionLauncher.launch(Manifest.permission.READ_CALENDAR) },
-                onOpenAppSettings = { openAppSettings(context) },
-            )
-
-            DreamServiceCard(onOpenDreamSettings = { openDreamSettings(context) })
-
-            OutlinedButton(
-                onClick = onOpenSettings,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
-                    .testTag("open_settings_button"),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Settings,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(id = R.string.home_open_settings),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Medium,
-                        ),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeaderBlock() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.Start,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = "DOCK MODE",
-                style = MaterialTheme.typography.labelLarge.copy(
-                    letterSpacing = 3.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary,
-                ),
-            )
-        }
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = stringResource(id = R.string.app_name),
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 32.sp,
-                color = MaterialTheme.colorScheme.onBackground,
-            ),
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = stringResource(id = R.string.app_tagline),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun ChargingStatusCard(state: ChargingState) {
-    val infiniteTransition = rememberInfiniteTransition(label = "charging_animation")
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200),
-            repeatMode = RepeatMode.Reverse,
+    HomeScreen(
+        state = state,
+        clock = clock,
+        saver = saver,
+        actions = HomeActions(
+            onStart = onStartStandby,
+            onOpenClock = { viewModel.showClockPage(onStartStandby) },
+            onFace = viewModel::setFace,
+            storedFace = viewModel::storedFace,
+            onAccent = viewModel::setAccent,
+            onScreenSaver = { openScreenSaverSettings(context) },
+            onCalendar = { if (state.calendarGranted) openAppSettings(context) else calendar.request() },
+            onPhotos = photos.pick,
+            onSettings = onOpenSettings,
         ),
-        label = "pulse_alpha",
     )
-
-    val cardColor = MaterialTheme.colorScheme.surfaceVariant
-    val indicatorColor = when (state) {
-        ChargingState.Charging -> MaterialTheme.colorScheme.primary
-        ChargingState.Full -> SuccessGreen
-        ChargingState.Discharging -> MaterialTheme.colorScheme.onSurfaceVariant
-        ChargingState.Unknown -> MaterialTheme.colorScheme.outline
-    }
-    val titleRes = when (state) {
-        ChargingState.Charging -> R.string.home_charging_state_charging
-        ChargingState.Full -> R.string.home_charging_state_full
-        ChargingState.Discharging -> R.string.home_charging_state_discharging
-        ChargingState.Unknown -> R.string.home_charging_state_unknown
-    }
-    val iconAlpha = when (state) {
-        ChargingState.Charging -> pulseAlpha
-        ChargingState.Full -> 1.0f
-        ChargingState.Discharging -> 0.5f
-        ChargingState.Unknown -> 0.3f
-    }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("charging_status_card"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = cardColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(18.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(indicatorColor.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Bolt,
-                    contentDescription = null,
-                    tint = indicatorColor,
-                    modifier = Modifier
-                        .size(26.dp)
-                        .alpha(iconAlpha),
-                )
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(id = R.string.home_charging_status_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(id = titleRes),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-        }
-    }
 }
 
+class HomeActions(
+    val onStart: () -> Unit = {},
+    val onOpenClock: () -> Unit = {},
+    val onFace: (ClockFace) -> Unit = {},
+    val storedFace: suspend () -> ClockFace? = { null },
+    val onAccent: (Accent) -> Unit = {},
+    val onScreenSaver: () -> Unit = {},
+    val onCalendar: () -> Unit = {},
+    val onPhotos: () -> Unit = {},
+    val onSettings: () -> Unit = {},
+)
+
 @Composable
-private fun CalendarPermissionCard(
-    state: CalendarPermissionState,
-    onRequest: () -> Unit,
-    onOpenAppSettings: () -> Unit,
-) {
-    val statusLabelRes: Int
-    val statusColor: Color
-    val isGranted: Boolean
-    when (state) {
-        CalendarPermissionState.Granted -> {
-            statusLabelRes = R.string.home_calendar_card_status_granted
-            statusColor = SuccessGreen
-            isGranted = true
-        }
-        CalendarPermissionState.Denied -> {
-            statusLabelRes = R.string.home_calendar_card_status_denied
-            statusColor = MaterialTheme.colorScheme.error
-            isGranted = false
-        }
-        CalendarPermissionState.PermanentlyDenied -> {
-            statusLabelRes = R.string.home_calendar_card_status_permanently_denied
-            statusColor = MaterialTheme.colorScheme.error
-            isGranted = false
-        }
-        CalendarPermissionState.NotRequested -> {
-            statusLabelRes = R.string.home_calendar_card_body
-            statusColor = MaterialTheme.colorScheme.onSurfaceVariant
-            isGranted = false
-        }
-        CalendarPermissionState.Unknown -> {
-            statusLabelRes = R.string.home_calendar_card_status_unknown
-            statusColor = MaterialTheme.colorScheme.onSurfaceVariant
-            isGranted = false
-        }
-    }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("calendar_permission_card"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.CalendarToday,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = stringResource(id = R.string.home_calendar_card_title),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-
-            Text(
-                text = stringResource(id = R.string.home_calendar_card_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 20.sp,
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-            ) {
-                Icon(
-                    imageVector = if (isGranted) {
-                        Icons.Filled.CheckCircle
-                    } else {
-                        Icons.Filled.Warning
-                    },
-                    contentDescription = null,
-                    tint = statusColor,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(id = statusLabelRes),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontWeight = FontWeight.Medium,
-                    ),
-                    color = statusColor,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            AnimatedVisibility(!isGranted) {
+fun HomeScreen(state: HomeUiState, clock: StandbyClock, saver: ScreenSaverStatus, actions: HomeActions) {
+    val settings = state.preview.settings
+    DockModeTheme(accent = settings.accent.colors().main) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(Ink).windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (maxWidth >= 840.dp) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
+                    Modifier.fillMaxSize().padding(horizontal = 48.dp),
+                    horizontalArrangement = Arrangement.spacedBy(56.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (state == CalendarPermissionState.PermanentlyDenied) {
-                        TextButton(
-                            onClick = onOpenAppSettings,
-                            modifier = Modifier.height(44.dp),
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    id = R.string.home_calendar_card_action_open_settings,
-                                ),
-                                style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                            )
-                        }
-                    } else {
-                        Button(
-                            onClick = onRequest,
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.height(44.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                            ),
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    id = R.string.home_calendar_card_action_request,
-                                ),
-                                style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                            )
-                        }
+                    Column(Modifier.weight(1.35f).verticalScroll(rememberScrollState()).padding(vertical = 32.dp)) {
+                        Showcase(state, clock, actions)
+                    }
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 32.dp)) {
+                        SetupRows(state, saver, actions)
                     }
                 }
+            } else {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(32.dp),
+                ) {
+                    Showcase(state, clock, actions, Modifier.widthIn(max = 640.dp))
+                    SetupRows(state, saver, actions, Modifier.widthIn(max = 640.dp).padding(horizontal = 20.dp))
+                }
             }
         }
+    }
+}
+
+/** The standby clock as it will look, live. Swiping it chooses the face. */
+@Composable
+private fun Showcase(state: HomeUiState, clock: StandbyClock, actions: HomeActions, modifier: Modifier = Modifier) {
+    val settings = state.preview.settings
+    val colors = settings.accent.colors()
+    val pager = rememberPagerState(settings.face.ordinal) { ClockFace.entries.size }
+    val face = ClockFace.entries[pager.currentPage]
+    val scope = rememberCoroutineScope()
+    var followed by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.drop(1).collect {
+            if (it != followed) actions.onFace(ClockFace.entries[it])
+            followed = null
+        }
+    }
+    // The face may have been changed on the standby screen; following it is not a choice made here.
+    LifecycleResumeEffect(pager) {
+        val follow = scope.launch {
+            val stored = actions.storedFace()?.ordinal ?: return@launch
+            if (stored != pager.settledPage) {
+                followed = stored
+                pager.scrollToPage(stored)
+            }
+        }
+        onPauseOrDispose { follow.cancel() }
+    }
+    val shape = RoundedCornerShape(26.dp)
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(R.string.app_name),
+            style = MaterialTheme.typography.headlineMedium,
+            color = Paper,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 18.dp),
+        )
+        HorizontalPager(
+            state = pager,
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            pageSpacing = 12.dp,
+        ) { index ->
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.95f)
+                    .clip(shape)
+                    .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+                    .clickable(
+                        onClickLabel = stringResource(R.string.home_start_standby),
+                        onClick = actions.onOpenClock,
+                    ),
+            ) {
+                ClockFaceView(ClockFace.entries[index], clock, colors, state.preview)
+            }
+        }
+        Row(
+            Modifier.padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ClockFace.entries.indices.forEach { index ->
+                val on = index == pager.currentPage
+                val tone = Paper.copy(alpha = if (on) 1f else 0.25f)
+                Box(Modifier.size(if (on) 18.dp else 6.dp, 6.dp).clip(CircleShape).background(tone))
+            }
+        }
+        Text(
+            stringResource(face.titleRes()),
+            style = MaterialTheme.typography.titleMedium,
+            color = Paper,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        Box(
+            Modifier.heightIn(min = 60.dp).padding(top = 8.dp, start = 20.dp, end = 20.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (face.usesAccent) {
+                AccentPicker(settings.accent, actions.onAccent)
+            } else {
+                Text(
+                    stringResource(R.string.face_sky_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PaperDim,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        StartButton(actions.onStart, Modifier.padding(top = 16.dp, start = 20.dp, end = 20.dp))
     }
 }
 
 @Composable
-private fun DreamServiceCard(onOpenDreamSettings: () -> Unit) {
-    Card(
-        modifier = Modifier
+private fun StartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
             .fillMaxWidth()
-            .testTag("dream_service_card"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
+            .heightIn(min = 58.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primary)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag("start_standby_button"),
+        contentAlignment = Alignment.Center,
     ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Monitor,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = stringResource(id = R.string.home_dream_card_title),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
+        Text(
+            stringResource(R.string.home_start_standby),
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.Black,
+        )
+    }
+}
 
-            Text(
-                text = stringResource(id = R.string.home_dream_card_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 20.sp,
+@Composable
+private fun SetupRows(
+    state: HomeUiState,
+    saver: ScreenSaverStatus,
+    actions: HomeActions,
+    modifier: Modifier = Modifier,
+) {
+    val photoCount = state.preview.settings.photos.size
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        RowGroup {
+            LinkRow(
+                title = stringResource(R.string.auto_start_title),
+                body = stringResource(
+                    if (saver == ScreenSaverStatus.Selected) R.string.auto_start_on_body else R.string.auto_start_body,
+                ),
+                onClick = actions.onScreenSaver,
+                icon = Icons.Rounded.BatteryChargingFull,
+                status = when (saver) {
+                    ScreenSaverStatus.Selected -> stringResource(R.string.status_on)
+                    ScreenSaverStatus.NotSelected -> stringResource(R.string.status_off)
+                    ScreenSaverStatus.Unknown -> null
+                },
+                statusColor = if (saver == ScreenSaverStatus.Selected) Good else PaperDim,
+                modifier = Modifier.testTag("dream_service_card"),
             )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                OutlinedButton(
-                    onClick = onOpenDreamSettings,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.height(44.dp),
-                ) {
-                    Text(
-                        text = stringResource(
-                            id = R.string.home_dream_card_action_open_settings,
-                        ),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-            }
+            RowDivider()
+            LinkRow(
+                title = stringResource(R.string.calendar_title),
+                body = stringResource(R.string.calendar_body),
+                onClick = actions.onCalendar,
+                icon = Icons.Rounded.CalendarMonth,
+                status = stringResource(if (state.calendarGranted) R.string.status_on else R.string.status_off),
+                statusColor = if (state.calendarGranted) Good else PaperDim,
+                modifier = Modifier.testTag("calendar_permission_card"),
+            )
+            RowDivider()
+            LinkRow(
+                title = stringResource(R.string.photos_title),
+                body = if (photoCount == 0) {
+                    stringResource(R.string.photos_body)
+                } else {
+                    pluralStringResource(R.plurals.photos_count, photoCount, photoCount)
+                },
+                onClick = actions.onPhotos,
+                icon = Icons.Rounded.Image,
+            )
+        }
+        RowGroup {
+            LinkRow(
+                title = stringResource(R.string.settings_title),
+                body = null,
+                onClick = actions.onSettings,
+                icon = Icons.Rounded.Settings,
+                modifier = Modifier.testTag("open_settings_button"),
+            )
         }
     }
-}
-
-private fun openAppSettings(context: Context) {
-    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-        data = Uri.fromParts("package", context.packageName, null)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    context.startActivity(intent)
-}
-
-private fun openDreamSettings(context: Context) {
-    val intent = Intent(Settings.ACTION_DREAM_SETTINGS).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    runCatching { context.startActivity(intent) }
-        .onFailure {
-            Toast.makeText(context, R.string.home_dream_card_action_unavailable, Toast.LENGTH_SHORT).show()
-        }
 }

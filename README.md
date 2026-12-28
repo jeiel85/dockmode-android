@@ -5,9 +5,9 @@
 [![Latest Release](https://img.shields.io/github/v/release/jeiel85/dockmode-android?include_prereleases&label=release)](https://github.com/jeiel85/dockmode-android/releases)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey)](#라이선스)
 
-Android 충전 거치대용 시계·달력 대시보드 앱입니다.
+Android 충전 거치대용 시계·위젯·사진 액자 앱입니다.
 
-DockMode는 스마트폰을 책상, 침대 옆, 주방, 사무실 충전 스탠드에 올려둘 때 가로 화면으로 시간, 날짜, 충전 상태, 오늘 일정을 보기 좋게 보여 줍니다. 구현은 Kotlin + Jetpack Compose 기반 Android 네이티브이며, 자동 대기 화면 경험은 Android `DreamService`를 통해 제공합니다.
+DockMode는 충전 스탠드에 올려둔 휴대전화와 태블릿을 시계, 위젯, 사진 액자로 바꿔 줍니다. Kotlin + Jetpack Compose로 만든 Android 네이티브 앱이고, 충전 중 자동 실행은 Android 스크린세이버(`DreamService`)로 제공합니다.
 
 > 현재 `DockMode`는 작업용 앱명입니다. Play Store 정식 출시 전 상표, 중복 앱명, 스토어 정책 검토를 별도로 완료해야 합니다.
 
@@ -15,41 +15,40 @@ DockMode는 스마트폰을 책상, 침대 옆, 주방, 사무실 충전 스탠�
 - 개인정보 처리방침: <https://jeiel85.github.io/dockmode-android/privacy/>
 - 릴리즈: <https://github.com/jeiel85/dockmode-android/releases>
 
-## 앱 정체성
+## 무엇을 하나
 
-- 충전 거치대에서 바로 보이는 대형 시계와 날짜
-- 오늘 일정을 빠르게 확인하는 로컬 캘린더 대시보드
-- 야간에도 눈부심이 적은 어두운 화면과 OLED 번인 방지 위치 이동
-- Android 정책을 우회하지 않는 수동 실행 + 스크린세이버 모드
-- 네트워크 권한, 광고, 분석, 로그인 없는 로컬 우선 구조
+- **위젯**: 아날로그, 디지털, 달, 세계 시각, 달력, 오늘 일정, 배터리, 다음 알람 가운데 골라 두 칸에 놓습니다.
+- **사진**: 직접 고른 사진이 30초마다 넘어갑니다.
+- **시계**: 볼드, 다이얼, 하늘, 플립, 세리프, 글자 6종.
+- **야간 화면**: 방이 어두워지면 붉고 어두운 화면으로 바뀝니다.
+
+좌우로 밀면 화면이, 위아래로 밀면 시계나 위젯이 바뀝니다. 한 번 누르면 버튼이 나오고, 길게 누르면 꾸미기 창이 열립니다.
 
 ## 화면 미리보기
 
-| Home | Settings |
+| 볼드 | 하늘 |
 |---|---|
-| <img src="docs/screenshots/01-home.png" alt="DockMode 홈 화면" width="260"/> | <img src="docs/screenshots/02-settings.png" alt="DockMode 설정 화면" width="260"/> |
+| <img src="docs/screenshots/clock-bold.png" alt="볼드 시계" width="400"/> | <img src="docs/screenshots/clock-sky.png" alt="하늘 시계" width="400"/> |
 
-| Minimal | Digital | Calendar Focus |
-|---|---|---|
-| <img src="docs/screenshots/03-standby-minimal.png" alt="미니멀 대기 화면" width="300"/> | <img src="docs/screenshots/04-standby-digital.png" alt="디지털 대기 화면" width="300"/> | <img src="docs/screenshots/05-standby-calendar.png" alt="캘린더 중심 대기 화면" width="300"/> |
+| 위젯 | 야간 화면 |
+|---|---|
+| <img src="docs/screenshots/widgets.png" alt="아날로그 시계와 달력 위젯" width="400"/> | <img src="docs/screenshots/night.png" alt="붉은 야간 화면" width="400"/> |
 
-캡처 원본은 [docs/screenshots/](docs/screenshots/)에, Play Store 업로드용 사본은 [play_store/screenshots/](play_store/screenshots/)에 있습니다.
+캡처는 화면 이미지 테스트(`ScreensTest`)가 그린 것이며 원본은 [docs/screenshots/](docs/screenshots/)에 있습니다.
 
 ## 현재 구현
 
 | 영역 | 상태 |
 |---|---|
-| 수동 대기 화면 | `StandbyActivity`, 가로 전체화면, 시스템 바 숨김, 화면 켜짐 유지(설정에서 끌 수 있음) |
-| 스크린세이버 | `StandbyDreamService`, Android DreamService 등록, 탭하면 종료 |
-| 화면 스타일 | Minimal, Digital(초 표시), CalendarFocus, WarmBedside, OledNight, SplitDashboard, BatteryDock, PhotoFrame 8종. 대기 화면을 좌우로 밀어 전환 |
-| 색 테마 | Midnight Glass, Warm Bedside, OLED Pure Black, Aurora Gradient, Paper Calendar, Material You 6종 |
-| 일정 표시 | `READ_CALENDAR` 허용 시 Android Calendar Provider로 오늘 일정 조회 |
-| 충전 상태 | `ACTION_BATTERY_CHANGED` sticky broadcast 기반 감지, 배터리 도크 스타일은 실제 잔량 표시 |
-| 포토 프레임 | 사진 권한(`READ_MEDIA_IMAGES`, API 32 이하는 `READ_EXTERNAL_STORAGE`) 허용 시 기기 사진을 10초 간격으로 표시 |
-| 자동 야간 모드 | 설정에서 켜면 조도 센서로 주변 밝기를 읽어 어두울 때 OLED Pure Black 테마로 전환 |
-| 설정 저장 | Jetpack DataStore Preferences |
+| 대기 화면 | `StandbyActivity`. 전체화면, 가로·세로, 화면 켜 두기(끌 수 있음) |
+| 스크린세이버 | `StandbyDreamService`. 앱에서 시작한 화면과 같음 |
+| 일정 | `READ_CALENDAR` 허용 시 Android Calendar Provider로 오늘 일정 조회 |
+| 배터리·알람 | `ACTION_BATTERY_CHANGED`와 시스템의 완충 예상 시간, `AlarmManager`의 다음 알람 시각 |
+| 사진 | 시스템 사진 선택 도구. 사진 권한 없음 |
+| 야간 화면 | 조도 센서. 끔·자동·항상, 바뀌는 밝기 4단계 |
+| 설정 저장 | Jetpack DataStore Preferences. 1.x 설정을 이어받음 |
 | 다국어 | 한국어 기본, 영어 필수 리소스 |
-| 품질 확인 | ktlint, detekt, unit test, debug APK, release AAB GitHub Actions |
+| 품질 확인 | ktlint, detekt, 단위 테스트, 화면 이미지 테스트, debug APK, release AAB를 GitHub Actions에서 실행 |
 
 자세한 진행 상태는 [TASKS.md](TASKS.md)를 참고하세요.
 
@@ -81,7 +80,7 @@ python scripts\generate-store-graphics.py
 | Android Namespace | `io.jeiel85.dockmode` |
 | Artifact Prefix | `dockmode` |
 | Min SDK | 26 |
-| Compile SDK | 35 |
+| Compile SDK | 36 |
 
 ## 기술 스택
 
@@ -103,7 +102,7 @@ python scripts\generate-store-graphics.py
 사전 조건:
 
 - JDK 17
-- Android SDK Platform 35 / Build-Tools 35
+- Android SDK Platform 36
 - Android Studio Koala 이상 권장
 
 ```bash
@@ -124,7 +123,8 @@ cd dockmode-android
 
 ## 권한과 개인정보
 
-- `READ_CALENDAR` 권한은 사용자가 일정 표시 기능을 켤 때만 요청합니다.
+- `READ_CALENDAR` 권한은 사용자가 캘린더를 연결할 때만 요청합니다.
+- 사진 권한은 쓰지 않습니다. 고른 사진의 주소만 설정에 저장합니다.
 - 캘린더 이벤트 제목과 시간은 화면 표시 목적 외 저장하지 않습니다.
 - 네트워크 권한, 광고 SDK, 분석 SDK, crash reporting SDK, 로그인 기능은 포함하지 않습니다.
 - 공개 개인정보 처리방침은 [GitHub Pages 개인정보 처리방침](https://jeiel85.github.io/dockmode-android/privacy/)입니다.
@@ -146,6 +146,10 @@ cd dockmode-android
 
 DockMode는 충전 연결만으로 백그라운드에서 Activity를 강제 실행하지 않습니다. 자동 대기 화면은 사용자가 Android 스크린세이버로 선택한 `DreamService` 흐름을 따릅니다. 날씨, 외부 캘린더 API, 계정 로그인, 광고, 분석은 별도 승인 전까지 추가하지 않습니다.
 
+## 글꼴
+
+Pretendard, Big Shoulders, Gloock, Outfit을 씁니다. 모두 SIL Open Font License이며 원문은 [docs/licenses/](docs/licenses/)에 있습니다.
+
 ## 라이선스
 
-라이선스는 아직 지정되지 않았습니다. 외부에서 코드를 재사용하기 전에 저장소 소유자에게 문의하세요.
+앱 코드의 라이선스는 아직 지정되지 않았습니다. 외부에서 코드를 재사용하기 전에 저장소 소유자에게 문의하세요.

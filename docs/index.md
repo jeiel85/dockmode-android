@@ -1,6 +1,6 @@
 ---
 title: DockMode
-description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보여 주는 로컬 우선 대시보드 앱입니다.
+description: Android 충전 거치대를 시계, 위젯, 사진 액자로 바꾸는 앱입니다.
 ---
 
 <div class="page-shell">
@@ -18,11 +18,11 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
         </nav>
       </div>
 
-      <p class="eyebrow">Android dock clock and calendar</p>
+      <p class="eyebrow">Android dock clock</p>
       <h1>DockMode</h1>
       <p class="hero-copy">
-        충전 거치대에 올려 둔 Android 기기를 책상과 침대 옆에서 읽기 좋은 시계·일정 대시보드로 바꿉니다.
-        Kotlin, Jetpack Compose, DreamService 기반의 네이티브 앱이며 네트워크 없이 로컬 캘린더만 사용합니다.
+        충전 거치대에 올려 둔 휴대전화와 태블릿을 시계, 위젯, 사진 액자로 바꿉니다.
+        밤에는 붉고 어두운 화면이 됩니다. 인터넷에 연결하지 않습니다.
       </p>
       <div class="actions">
         <a class="button primary" href="https://github.com/jeiel85/dockmode-android/releases">릴리즈 보기</a>
@@ -35,12 +35,12 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
   <section class="section compact" aria-label="핵심 특징">
     <div class="feature-grid">
       <div class="feature">
-        <strong>거치대용 대형 시계</strong>
-        <p>가로 전체화면에서 시간, 날짜, 충전 상태를 멀리서도 읽기 쉽게 표시합니다.</p>
+        <strong>시계 6종</strong>
+        <p>볼드, 다이얼, 하늘, 플립, 세리프, 글자. 위아래로 밀어 바꿉니다.</p>
       </div>
       <div class="feature">
-        <strong>오늘 일정 한눈에</strong>
-        <p>사용자가 허용한 경우 Android Calendar Provider에서 오늘 일정을 읽어 표시합니다.</p>
+        <strong>위젯 8종</strong>
+        <p>달력, 오늘 일정, 배터리, 달, 세계 시각 등을 두 칸에 놓습니다.</p>
       </div>
       <div class="feature">
         <strong>스크린세이버 모드</strong>
@@ -55,23 +55,20 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
 
   <section class="section" aria-label="화면 미리보기">
     <h2>실제 화면</h2>
-    <p class="lead">
-      Galaxy S24에서 캡처한 현재 디자인입니다. Play Store 스크린샷과 README 미리보기는 같은 원본을 사용해
-      등록정보와 실제 앱 화면이 어긋나지 않도록 관리합니다.
-    </p>
+    <p class="lead">대기 화면을 좌우로 밀면 위젯, 사진, 시계가 차례로 나옵니다.</p>
     <div class="screens">
       <div>
         <div class="phone-pair">
-          <img src="{{ '/screenshots/01-home.png' | relative_url }}" alt="DockMode 홈 화면">
-          <img src="{{ '/screenshots/02-settings.png' | relative_url }}" alt="DockMode 설정 화면">
+          <img src="{{ '/screenshots/home.png' | relative_url }}" alt="DockMode 홈 화면">
         </div>
-        <p class="shot-caption">홈과 설정: 대기 화면 시작, 캘린더 권한, 스크린세이버 안내, 시계 스타일 선택.</p>
+        <p class="shot-caption">홈: 시계와 색을 고르고 바로 시작합니다.</p>
       </div>
       <div class="wide-shots">
-        <img src="{{ '/screenshots/03-standby-minimal.png' | relative_url }}" alt="DockMode 미니멀 대기 화면">
-        <img src="{{ '/screenshots/04-standby-digital.png' | relative_url }}" alt="DockMode 디지털 대기 화면">
-        <img src="{{ '/screenshots/05-standby-calendar.png' | relative_url }}" alt="DockMode 캘린더 중심 대기 화면">
-        <p class="shot-caption">대기 화면 8종 가운데 3종(이전 버전 캡처): 미니멀, 디지털, 캘린더 중심 레이아웃.</p>
+        <img src="{{ '/screenshots/clock-bold.png' | relative_url }}" alt="볼드 시계">
+        <img src="{{ '/screenshots/clock-sky.png' | relative_url }}" alt="해 질 녘의 하늘 시계">
+        <img src="{{ '/screenshots/widgets.png' | relative_url }}" alt="아날로그 시계와 달력 위젯">
+        <img src="{{ '/screenshots/night.png' | relative_url }}" alt="붉은 야간 화면">
+        <p class="shot-caption">볼드 시계, 하늘 시계, 위젯, 야간 화면.</p>
       </div>
     </div>
   </section>
@@ -80,9 +77,8 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
     <div class="section">
       <h2>권한은 작게, 화면은 분명하게</h2>
       <p class="lead">
-        DockMode는 캘린더 연동을 켤 때만 <code>READ_CALENDAR</code> 권한을, 포토 프레임 스타일에서 사진 접근을 허용할 때만
-        사진 권한(<code>READ_MEDIA_IMAGES</code>)을 요청합니다. 일정과 사진은 화면 표시에만 사용하고, 따로 저장하거나
-        외부 서버로 전송하지 않습니다. 네트워크 권한, 광고 SDK, 분석 SDK, crash reporting SDK는 현재 범위에 포함하지 않습니다.
+        DockMode는 캘린더를 연결할 때만 <code>READ_CALENDAR</code> 권한을 요청합니다. 사진 권한은 쓰지 않고, 직접 고른 사진만
+        읽습니다. 일정과 사진을 외부 서버로 보내지 않습니다. 네트워크 권한과 광고·분석 SDK가 없습니다.
       </p>
       <div class="actions">
         <a class="button primary" href="{{ '/privacy/' | relative_url }}">개인정보 처리방침 열기</a>
@@ -105,9 +101,9 @@ description: Android 충전 거치대에서 시간, 날짜, 오늘 일정을 보
         <p><code>play_store/graphics/feature-graphic-1024x500.png</code> · 1024 x 500 PNG</p>
       </div>
       <div class="asset">
-        <img src="{{ '/screenshots/04-standby-digital.png' | relative_url }}" alt="DockMode Play Store 스크린샷 예시">
+        <img src="{{ '/screenshots/widgets.png' | relative_url }}" alt="DockMode Play Store 스크린샷 예시">
         <strong>스크린샷 세트</strong>
-        <p><code>play_store/screenshots/</code> · 홈, 설정, 대기 화면 3종</p>
+        <p><code>play_store/screenshots/</code> · 1919 x 1080 PNG 8장</p>
       </div>
     </div>
   </section>
