@@ -11,12 +11,13 @@ import kotlinx.coroutines.flow.callbackFlow
 
 class LightSensorRepository(context: Context) {
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    val isAvailable: Boolean get() = lightSensor != null
     private val lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
 
-    fun observeLightSensor(): Flow<Float> = callbackFlow {
+    /** Ambient light in lux; a single null on devices without a light sensor. */
+    fun observeLightSensor(): Flow<Float?> = callbackFlow {
         if (lightSensor == null) {
-            // 조도 센서가 탑재되지 않은 에뮬레이터나 특정 기기에서는 기본적으로 밝음(999 lux)을 발행하여 안전하게 예외처리
-            trySend(999f)
+            trySend(null)
             close()
             return@callbackFlow
         }

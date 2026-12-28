@@ -12,7 +12,7 @@ object Formatters {
         is24Hour: Boolean = true,
         timeZone: TimeZone = TimeZone.getDefault(),
     ): String {
-        val pattern = if (is24Hour) "HH:mm" else "hh:mm a"
+        val pattern = if (is24Hour) "HH:mm" else if (locale.language == "ko") "a h:mm" else "h:mm a"
         return SimpleDateFormat(pattern, locale).apply { this.timeZone = timeZone }.format(Date(millis))
     }
 
@@ -27,6 +27,37 @@ object Formatters {
             "zh" -> "M月d日 EEEE"
             else -> "EEE, MMM d"
         }
+        return SimpleDateFormat(pattern, locale).apply { this.timeZone = timeZone }.format(Date(millis))
+    }
+
+    fun formatWeekday(
+        millis: Long,
+        locale: Locale = Locale.getDefault(),
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): String = SimpleDateFormat("EEEE", locale).apply { this.timeZone = timeZone }.format(Date(millis))
+
+    fun formatMonthDay(
+        millis: Long,
+        locale: Locale = Locale.getDefault(),
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): String {
+        val pattern = if (locale.language == "ko") "M월 d일" else "MMM d"
+        return SimpleDateFormat(pattern, locale).apply { this.timeZone = timeZone }.format(Date(millis))
+    }
+
+    /** AM/PM in the given language. */
+    fun formatPeriod(
+        millis: Long,
+        locale: Locale = Locale.getDefault(),
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): String = SimpleDateFormat("a", locale).apply { this.timeZone = timeZone }.format(Date(millis))
+
+    fun formatMonth(
+        millis: Long,
+        locale: Locale = Locale.getDefault(),
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): String {
+        val pattern = if (locale.language == "ko") "M월" else "MMMM"
         return SimpleDateFormat(pattern, locale).apply { this.timeZone = timeZone }.format(Date(millis))
     }
 

@@ -43,7 +43,8 @@ class StandbyDreamService :
         super.onAttachedToWindow()
         isInteractive = true
         isFullscreen = true
-        setScreenBright(false)
+        // The night mode dims the screen when the room is dark; by day the clock must stay readable.
+        setScreenBright(true)
 
         val container = (application as DockModeApplication).container
         val composeView = ComposeView(this).apply {
@@ -55,8 +56,9 @@ class StandbyDreamService :
                 DockModeTheme {
                     StandbyRoute(
                         appContainer = container,
+                        window = window,
                         mode = StandbyLaunchMode.Dream,
-                        // A tap ends the screen saver and returns to what was on screen before it.
+                        // Ends the screen saver and returns to what was on screen before it.
                         onExit = { wakeUp() },
                     )
                 }

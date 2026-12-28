@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.jeiel85.dockmode.AppContainer
 import io.jeiel85.dockmode.data.settings.SettingsRepository
-import io.jeiel85.dockmode.domain.model.ClockStyle
 import io.jeiel85.dockmode.domain.model.DockModeSettings
+import io.jeiel85.dockmode.domain.model.NightMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -14,26 +14,25 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val repository: SettingsRepository,
+    val hasLightSensor: Boolean,
 ) : ViewModel() {
 
     val settings: StateFlow<DockModeSettings> = repository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), DockModeSettings())
 
-    fun setClockStyle(style: ClockStyle) = viewModelScope.launch { repository.setClockStyle(style) }
+    fun setNightMode(mode: NightMode) = save { setNightMode(mode) }
 
-    fun setThemeId(themeId: String) = viewModelScope.launch { repository.setSelectedThemeId(themeId) }
+    fun setNightLux(lux: Int) = save { setNightLux(lux) }
 
-    fun setAutoNightModeBySensor(enabled: Boolean) = viewModelScope.launch {
-        repository.setAutoNightModeBySensor(enabled)
+    fun setBurnInGuard(enabled: Boolean) = save { setBurnInGuard(enabled) }
+
+    fun setKeepScreenOn(enabled: Boolean) = save { setKeepScreenOn(enabled) }
+
+    fun setPhotos(uris: List<String>) = save { setPhotos(uris) }
+
+    private fun save(change: suspend SettingsRepository.() -> Unit) {
+        viewModelScope.launch { repository.change() }
     }
-
-    fun setSensorSensitivityLux(lux: Int) = viewModelScope.launch { repository.setSensorSensitivityLux(lux) }
-
-    fun setShowCalendar(enabled: Boolean) = viewModelScope.launch { repository.setShowCalendar(enabled) }
-
-    fun setBurnInGuard(enabled: Boolean) = viewModelScope.launch { repository.setBurnInGuard(enabled) }
-
-    fun setKeepScreenOn(enabled: Boolean) = viewModelScope.launch { repository.setKeepScreenOn(enabled) }
 
     class Factory(private val container: AppContainer) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
@@ -41,7 +40,7 @@ class SettingsViewModel(
             require(modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
                 "Unknown ViewModel class: $modelClass"
             }
-            return SettingsViewModel(container.settingsRepository) as T
+            return SettingsViewModel(container.settingsRepository, container.lightSensorRepository.isAvailable) as T
         }
     }
 }

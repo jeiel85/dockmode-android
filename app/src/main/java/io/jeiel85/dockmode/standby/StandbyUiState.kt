@@ -1,27 +1,20 @@
 package io.jeiel85.dockmode.standby
 
+import androidx.compose.runtime.Immutable
+import io.jeiel85.dockmode.domain.model.BatteryStatus
 import io.jeiel85.dockmode.domain.model.CalendarEventSummary
-import io.jeiel85.dockmode.domain.model.CalendarPermissionState
-import io.jeiel85.dockmode.domain.model.ChargingState
-import io.jeiel85.dockmode.domain.model.ClockStyle
+import io.jeiel85.dockmode.domain.model.DockModeSettings
+import io.jeiel85.dockmode.util.CalendarPanelState
 
+@Immutable
 data class StandbyUiState(
-    val nowMillis: Long = System.currentTimeMillis(),
-    val chargingState: ChargingState = ChargingState.Unknown,
-    val batteryLevelPercent: Int? = null,
-    val clockStyle: ClockStyle = ClockStyle.Minimal,
-    val selectedThemeId: String = "midnight_glass",
-    val showCalendar: Boolean = true,
-    val burnInGuard: Boolean = true,
-    val keepScreenOn: Boolean = true,
-    val calendarPermissionState: CalendarPermissionState = CalendarPermissionState.Unknown,
+    val settings: DockModeSettings = DockModeSettings(),
+    val battery: BatteryStatus = BatteryStatus(),
+    val calendar: CalendarPanelState = CalendarPanelState.Loading,
+    val events: List<CalendarEventSummary> = emptyList(),
     val nextEvent: CalendarEventSummary? = null,
-    val todayEvents: List<CalendarEventSummary> = emptyList(),
-    val calendarLoadFailed: Boolean = false,
-    val isLoadingEvents: Boolean = false,
-    val localGalleryImages: List<String> = emptyList(),
-    val galleryPermissionState: Boolean = false,
-    val nightModeActiveBySensor: Boolean = false,
+    val nextAlarmMillis: Long? = null,
+    val isNight: Boolean = false,
 )
 
 enum class StandbyLaunchMode {

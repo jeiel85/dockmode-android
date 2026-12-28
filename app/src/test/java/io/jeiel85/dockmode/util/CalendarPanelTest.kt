@@ -7,20 +7,11 @@ import org.junit.Test
 class CalendarPanelTest {
 
     private fun resolve(
-        showCalendar: Boolean = true,
         permissionState: CalendarPermissionState = CalendarPermissionState.Granted,
         isLoading: Boolean = false,
         loadFailed: Boolean = false,
         hasEvents: Boolean = false,
-    ) = CalendarPanel.resolve(showCalendar, permissionState, isLoading, loadFailed, hasEvents)
-
-    @Test
-    fun `display off wins over every other state`() {
-        assertEquals(
-            CalendarPanelState.DisplayOff,
-            resolve(showCalendar = false, loadFailed = true, hasEvents = true),
-        )
-    }
+    ) = CalendarPanel.resolve(permissionState, isLoading, loadFailed, hasEvents)
 
     @Test
     fun `failed load is reported instead of an empty day`() {
