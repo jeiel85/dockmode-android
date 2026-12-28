@@ -12,7 +12,7 @@
 - 검증: 로컬 Gradle 미실행(가용 램 부족). PR의 GitHub Actions에서 단위 테스트, ktlint, detekt, debug APK, release APK·AAB 빌드. 화면 이미지로 잘린 글자와 겹침을 찾아 고침
 - 태블릿 확인(TB320FC): 대기 화면 시작, 밀기, 버튼 막대, 꾸미기 창, 조도 센서 야간 전환과 창 밝기 2%, 사진 선택과 재시작 뒤 유지, 회전. 스크린세이버는 adb로 켤 수 없어 미확인
 - PR 5 리뷰(Codex) 1건 반영: 화면 낭독기가 그림으로 그린 시각을 읽도록 수정하고 `ScreensTest`에 확인 추가
-- 출시: 사용자 지시로 v2.0.0 태그, GitHub Release, Play 비공개·내부 테스트에 올리기로 함. 정식 출시는 하지 않음
+- 출시: 사용자 지시로 v2.0.0 태그(`74de646`)와 GitHub Release(APK, mapping)를 내고, 같은 태그 빌드의 AAB를 Play 비공개 테스트(alpha)와 내부 테스트(internal)에 versionCode 7로 올림. API로 두 트랙 모두 `completed` 확인. 정식 출시는 하지 않음
 - 후속 작업: `TASKS.md` Milestone 11
 
 ## 2026-12-26 (v1.3.2 릴리즈 준비: 완성도 점검 결함 수정)
