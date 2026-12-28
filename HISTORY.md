@@ -1,5 +1,17 @@
 # HISTORY.md
 
+## 2026-12-28 (v2.0.0 준비: 대기 화면 재설계)
+
+- 작업: 대기 화면·홈·설정을 새로 만들고 버전을 v2.0.0으로 올림. 태그·GitHub Release·Play 업로드는 하지 않음.
+- 주요 변경 사항:
+  - 신규: `standby/pages/`, `standby/faces/`, `standby/widgets/`, `standby/draw/`, `standby/EditorPanel.kt`, `ControlBar.kt`, `permission/SystemRequests.kt`, `data/alarm/`, `data/settings/LegacySettings.kt`, `util/`의 시각·달·하늘 계산, `res/font/`, `res/drawable-nodpi/moon.webp`(원본 `art/moon-1024.png`, Codex 이미지 생성)
+  - 삭제: 이전 프리셋·테마·위젯, `data/gallery/`, 사진 권한
+  - 테스트: `ScreensTest`(화면 이미지), 계산 함수와 설정 이전 단위 테스트. 기능이 없어진 `GalleryPermissionTest`, `CalendarPermissionRefreshTest`는 삭제
+  - CI: 테스트를 먼저 돌리고 `dockmode-screens`, `dockmode-debug-apk` 산출물을 올림
+  - 결정: ADR-014
+- 검증: 로컬 Gradle 미실행(가용 램 부족). PR의 GitHub Actions에서 단위 테스트, ktlint, detekt, debug APK, release APK·AAB 빌드. 화면 이미지로 잘린 글자와 겹침을 찾아 고침
+- 후속 작업: `TASKS.md` Milestone 11
+
 ## 2026-12-26 (v1.3.2 릴리즈 준비: 완성도 점검 결함 수정)
 
 - 작업: 완성도 점검에서 나온 결함(스크린세이버 크래시, 적용되지 않는 설정, 가짜 수치, 영어 고정 문구, 실제와 다른 문서)을 고치고 버전을 v1.3.2로 올림. 태그·GitHub Release·Play 업로드는 하지 않음(PR 머지 뒤 별도 진행).

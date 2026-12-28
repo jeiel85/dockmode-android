@@ -59,6 +59,7 @@ import io.jeiel85.dockmode.ui.theme.AccentColors
 import io.jeiel85.dockmode.ui.theme.Paper
 import io.jeiel85.dockmode.ui.theme.PaperDim
 import io.jeiel85.dockmode.ui.theme.colors
+import io.jeiel85.dockmode.util.keepWords
 
 /** Changes the screen that is visible behind it, live. */
 @Composable
@@ -230,8 +231,8 @@ private fun PhotoChoices(count: Int, callbacks: StandbyCallbacks) {
     val pick = callbacks.onPickPhotos
     Text(
         when {
-            pick == null -> stringResource(R.string.photos_empty_body_saver)
-            count == 0 -> stringResource(R.string.photos_empty_body)
+            pick == null -> stringResource(R.string.photos_empty_body_saver).keepWords()
+            count == 0 -> stringResource(R.string.photos_empty_body).keepWords()
             else -> pluralStringResource(R.plurals.photos_count, count, count)
         },
         style = MaterialTheme.typography.bodyMedium,

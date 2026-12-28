@@ -28,6 +28,8 @@ fun DrawScope.drawMoon(surface: ImageBitmap, center: Offset, radius: Float, phas
             dstOffset = topLeft,
             dstSize = side,
             colorFilter = ColorFilter.tint(EarthShine, BlendMode.Modulate),
+            // Added to what is behind it, so that the dark side never looks like a hole in the sky.
+            blendMode = BlendMode.Plus,
             filterQuality = FilterQuality.High,
         )
         clipPath(litPath(center, radius, phase)) {

@@ -76,6 +76,9 @@ class ScreensTest(private val shot: Shot) {
         private const val PHONE = "ko-rKR-w840dp-h378dp-land-notnight-420dpi"
         private const val PHONE_UPRIGHT = "ko-rKR-w378dp-h840dp-port-notnight-420dpi"
         private const val PHONE_EN = "en-rUS-w840dp-h378dp-land-notnight-420dpi"
+
+        // 1920 x 1080: Google Play accepts screenshots up to twice as long as they are wide.
+        private const val STORE = "ko-rKR-w853dp-h480dp-land-notnight-360dpi"
         private const val TABLET = "ko-rKR-w1024dp-h640dp-land-notnight-320dpi"
 
         private fun at(hour: Int, minute: Int, second: Int = 36): Long =
@@ -141,6 +144,17 @@ class ScreensTest(private val shot: Shot) {
             rightWidget = right,
         )
 
+        private fun storeShots() = listOf(
+            standby("store-1", STORE, state(face(ClockFace.Bold))),
+            standby("store-2", STORE, state(widgets(WidgetKind.Analog, WidgetKind.Month, Accent.Coral))),
+            standby("store-3", STORE, state(face(ClockFace.Sky)), at(18, 12)),
+            standby("store-4", STORE, state(widgets(WidgetKind.Moon, WidgetKind.Battery, Accent.Amber))),
+            standby("store-5", STORE, state(face(ClockFace.Serif))),
+            standby("store-6", STORE, state(widgets(WidgetKind.Digital, WidgetKind.Agenda, Accent.Azure), true)),
+            standby("store-7", STORE, state(face(ClockFace.Flip))),
+            standby("store-8", STORE, state(face(ClockFace.Bold), night = true), at(1, 11)),
+        )
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun shots(): List<Array<Any>> = buildList {
@@ -169,6 +183,7 @@ class ScreensTest(private val shot: Shot) {
                 add(standby("widgets-$left-tablet", TABLET, shown))
                 add(standby("widgets-$left-upright", PHONE_UPRIGHT, shown))
             }
+            storeShots().forEach(::add)
             add(standby("widgets-connect", PHONE, state(widgets(WidgetKind.Digital, WidgetKind.Agenda, Accent.Mint))))
             add(standby("photos-empty", PHONE, state(DockModeSettings(page = StandbyPage.Photos))))
             add(standby("controls", PHONE, state(face(ClockFace.Bold)), controls = true))

@@ -48,6 +48,7 @@ import io.jeiel85.dockmode.ui.theme.Paper
 import io.jeiel85.dockmode.ui.theme.PaperDim
 import io.jeiel85.dockmode.ui.theme.PaperFaint
 import io.jeiel85.dockmode.ui.theme.colors
+import io.jeiel85.dockmode.util.keepWords
 
 @Composable
 fun SettingsRoute(appContainer: AppContainer, onBack: () -> Unit) {
@@ -127,7 +128,7 @@ fun SettingsScreen(settings: DockModeSettings, hasLightSensor: Boolean, actions:
                 PhotoGroup(settings.photos.size, actions)
                 RowGroup(title = stringResource(R.string.settings_privacy_section)) {
                     Text(
-                        stringResource(R.string.settings_privacy_body),
+                        stringResource(R.string.settings_privacy_body).keepWords(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = PaperDim,
                         modifier = Modifier.padding(20.dp),
@@ -151,7 +152,7 @@ private fun NightGroup(settings: DockModeSettings, hasLightSensor: Boolean, acti
                         hasLightSensor -> R.string.settings_night_auto_body
                         else -> R.string.settings_night_no_sensor
                     },
-                ),
+                ).keepWords(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = PaperDim,
             )
@@ -184,7 +185,7 @@ private fun PhotoGroup(count: Int, actions: SettingsActions) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(
                 if (count == 0) {
-                    stringResource(R.string.photos_body)
+                    stringResource(R.string.photos_body).keepWords()
                 } else {
                     pluralStringResource(R.plurals.photos_count, count, count)
                 },

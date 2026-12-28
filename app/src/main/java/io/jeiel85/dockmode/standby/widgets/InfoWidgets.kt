@@ -62,6 +62,7 @@ import io.jeiel85.dockmode.util.CalendarPanelState
 import io.jeiel85.dockmode.util.ClockTime
 import io.jeiel85.dockmode.util.Formatters
 import io.jeiel85.dockmode.util.MonthGrid
+import io.jeiel85.dockmode.util.keepWords
 import java.text.DateFormatSymbols
 import java.util.Calendar
 
@@ -179,7 +180,11 @@ internal fun AgendaWidget(
 
 @Composable
 private fun AgendaNote(text: Int, unit: Dp) {
-    Text(stringResource(text), style = displayText(unit * 0.062f, FontWeight.Medium), color = PaperDim)
+    Text(
+        stringResource(text).keepWords(),
+        style = displayText(unit * 0.062f, FontWeight.Medium),
+        color = PaperDim,
+    )
 }
 
 @Composable

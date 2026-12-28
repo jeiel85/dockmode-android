@@ -54,6 +54,7 @@ import io.jeiel85.dockmode.ui.theme.Ink
 import io.jeiel85.dockmode.ui.theme.Paper
 import io.jeiel85.dockmode.ui.theme.PaperDim
 import io.jeiel85.dockmode.util.Formatters
+import io.jeiel85.dockmode.util.keepWords
 import kotlinx.coroutines.delay
 
 private const val PHOTO_MILLIS = 30_000
@@ -152,7 +153,8 @@ private fun NoPhotos(allBroken: Boolean, colors: AccentColors, onPick: (() -> Un
             color = Paper,
         )
         Text(
-            stringResource(if (onPick == null) R.string.photos_empty_body_saver else R.string.photos_empty_body),
+            stringResource(if (onPick == null) R.string.photos_empty_body_saver else R.string.photos_empty_body)
+                .keepWords(),
             style = MaterialTheme.typography.bodyLarge,
             color = PaperDim,
             textAlign = TextAlign.Center,

@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
-import io.jeiel85.dockmode.ui.theme.KeepWords
 import io.jeiel85.dockmode.ui.theme.Pretendard
 import io.jeiel85.dockmode.util.ClockTime
 import java.util.Locale
@@ -53,7 +52,6 @@ fun displayText(
     fontSize = size.asTextSize(),
     lineHeight = (size * 1.25f).asTextSize(),
     letterSpacing = (-0.01).em,
-    lineBreak = KeepWords,
 )
 
 @Composable

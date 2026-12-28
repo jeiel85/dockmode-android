@@ -32,6 +32,7 @@ import io.jeiel85.dockmode.ui.theme.Panel
 import io.jeiel85.dockmode.ui.theme.Paper
 import io.jeiel85.dockmode.ui.theme.PaperDim
 import io.jeiel85.dockmode.ui.theme.PaperFaint
+import io.jeiel85.dockmode.util.keepWords
 
 /** Rows that belong together on one raised surface. */
 @Composable
@@ -111,6 +112,6 @@ fun SwitchRow(
 private fun RowTexts(title: String, body: String?, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = Paper)
-        if (body != null) Text(body, style = MaterialTheme.typography.bodySmall, color = PaperDim)
+        if (body != null) Text(body.keepWords(), style = MaterialTheme.typography.bodySmall, color = PaperDim)
     }
 }
