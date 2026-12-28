@@ -47,12 +47,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.jeiel85.dockmode.R
-import io.jeiel85.dockmode.domain.model.Accent
 import io.jeiel85.dockmode.domain.model.ClockFace
-import io.jeiel85.dockmode.domain.model.NightMode
 import io.jeiel85.dockmode.domain.model.StandbyPage
-import io.jeiel85.dockmode.domain.model.WidgetKind
-import io.jeiel85.dockmode.domain.model.WidgetSide
 import io.jeiel85.dockmode.standby.draw.LocalPixelShift
 import io.jeiel85.dockmode.standby.draw.StandbyClock
 import io.jeiel85.dockmode.standby.draw.nightTint
@@ -67,20 +63,6 @@ import io.jeiel85.dockmode.util.BurnInOffset
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-
-/** What the standby screen reports back. The nullable ones need a system dialog, which a screen saver cannot open. */
-data class StandbyCallbacks(
-    val onExit: () -> Unit = {},
-    val onPage: (StandbyPage) -> Unit = {},
-    val onFace: (ClockFace) -> Unit = {},
-    val onAccent: (Accent) -> Unit = {},
-    val onWidget: (WidgetSide, WidgetKind) -> Unit = { _, _ -> },
-    val onToggleWidget: (WidgetSide, WidgetKind) -> Unit = { _, _ -> },
-    val onNightMode: (NightMode) -> Unit = {},
-    val onRequestCalendar: (() -> Unit)? = null,
-    val onPickPhotos: (() -> Unit)? = null,
-    val onClearPhotos: (() -> Unit)? = null,
-)
 
 private const val CONTROLS_MILLIS = 4_500L
 private const val BURN_IN_PERIOD_MILLIS = 40 * 60_000L
@@ -122,12 +104,7 @@ fun StandbyScreen(
     }
 
     val minute by clock.rememberMinute()
-    val radius = with(LocalDensity.current) { 7.dp.roundToPx() }
-    val shift = if (settings.burnInGuard) {
-        BurnInOffset.calculate(minute, BURN_IN_PERIOD_MILLIS, radius).let { (x, y) -> IntOffset(x, y) }
-    } else {
-        IntOffset.Zero
-    }
+    val shift = burnInShift(settings.burnInGuard, minute)
     val night by animateFloatAsState(if (state.isNight) 1f else 0f, tween(1_600), label = "night")
     val showControls = stringResource(R.string.action_show_controls)
 
@@ -172,12 +149,7 @@ fun StandbyScreen(
 
             ChargeToast(state.battery, Modifier.align(Alignment.TopCenter))
 
-            AnimatedVisibility(
-                visible = controls && !editor,
-                modifier = Modifier.align(Alignment.BottomCenter),
-                enter = fadeIn() + slideInVertically { it / 2 },
-                exit = fadeOut() + slideOutVertically { it / 2 },
-            ) {
+            RisingPanel(controls && !editor, Modifier.align(Alignment.BottomCenter)) {
                 ControlBar(
                     page = StandbyPage.entries[pages.currentPage],
                     onPage = {
@@ -193,12 +165,7 @@ fun StandbyScreen(
                 )
             }
 
-            AnimatedVisibility(
-                visible = editor,
-                modifier = Modifier.align(if (landscape) Alignment.CenterEnd else Alignment.BottomCenter),
-                enter = fadeIn() + if (landscape) slideInHorizontally { it / 3 } else slideInVertically { it / 3 },
-                exit = fadeOut() + if (landscape) slideOutHorizontally { it / 3 } else slideOutVertically { it / 3 },
-            ) {
+            SidePanel(editor, landscape, Modifier.align(if (landscape) Alignment.CenterEnd else Alignment.BottomCenter)) {
                 EditorPanel(
                     page = StandbyPage.entries[pages.currentPage],
                     face = ClockFace.entries[faces.currentPage],
@@ -217,6 +184,33 @@ fun StandbyScreen(
             }
         }
     }
+}
+
+@Composable
+private fun burnInShift(enabled: Boolean, minute: Long): IntOffset {
+    val radius = with(LocalDensity.current) { 7.dp.roundToPx() }
+    if (!enabled) return IntOffset.Zero
+    return BurnInOffset.calculate(minute, BURN_IN_PERIOD_MILLIS, radius).let { (x, y) -> IntOffset(x, y) }
+}
+
+@Composable
+private fun RisingPanel(visible: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = fadeIn() + slideInVertically { it / 2 },
+        exit = fadeOut() + slideOutVertically { it / 2 },
+    ) { content() }
+}
+
+@Composable
+private fun SidePanel(visible: Boolean, landscape: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = fadeIn() + if (landscape) slideInHorizontally { it / 3 } else slideInVertically { it / 3 },
+        exit = fadeOut() + if (landscape) slideOutHorizontally { it / 3 } else slideOutVertically { it / 3 },
+    ) { content() }
 }
 
 /** Reports a page once the user has settled on it. The page the screen opened with is not reported. */

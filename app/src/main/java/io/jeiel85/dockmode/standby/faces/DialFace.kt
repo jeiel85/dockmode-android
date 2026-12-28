@@ -87,7 +87,12 @@ private fun DialDate(
     val minute by clock.rememberMinute()
     val locale = currentLocale()
     Column(modifier, horizontalAlignment = align) {
-        Text(Formatters.formatWeekday(minute, locale), style = displayText(unit * 0.075f), color = colors.main, maxLines = 1)
+        Text(
+            Formatters.formatWeekday(minute, locale),
+            style = displayText(unit * 0.075f),
+            color = colors.main,
+            maxLines = 1,
+        )
         Text(
             Formatters.formatMonthDay(minute, locale),
             style = displayText(unit * 0.15f, FontWeight.Bold),

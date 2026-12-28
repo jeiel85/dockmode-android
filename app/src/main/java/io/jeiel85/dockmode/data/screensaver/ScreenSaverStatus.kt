@@ -11,7 +11,8 @@ fun readScreenSaverStatus(context: Context): ScreenSaverStatus = try {
     val resolver = context.contentResolver
     val enabled = Settings.Secure.getInt(resolver, "screensaver_enabled", 0) == 1
     val chosen = Settings.Secure.getString(resolver, "screensaver_components").orEmpty()
-    if (enabled && chosen.contains(context.packageName + "/")) ScreenSaverStatus.Selected else ScreenSaverStatus.NotSelected
+    val selected = enabled && chosen.contains(context.packageName + "/")
+    if (selected) ScreenSaverStatus.Selected else ScreenSaverStatus.NotSelected
 } catch (error: SecurityException) {
     Log.i("ScreenSaverStatus", "Screen saver setting is not readable", error)
     ScreenSaverStatus.Unknown

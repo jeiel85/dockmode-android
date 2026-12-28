@@ -102,14 +102,8 @@ internal object SettingsKeys {
 internal fun Preferences.toSettings(): DockModeSettings {
     val defaults = DockModeSettings()
     val legacyStyle = this[SettingsKeys.LegacyClockStyle]
-    // Someone who turned events off in 1.x should not get them back after the update.
-    val defaultRight = if (this[SettingsKeys.LegacyShowCalendar] == false) {
-        defaults.rightWidgets - WidgetKind.Agenda
-    } else {
-        defaults.rightWidgets
-    }
     val left = this[SettingsKeys.LeftWidgets].toWidgets() ?: defaults.leftWidgets
-    val right = this[SettingsKeys.RightWidgets].toWidgets() ?: defaultRight
+    val right = this[SettingsKeys.RightWidgets].toWidgets() ?: defaultRightWidgets()
     return DockModeSettings(
         page = this[SettingsKeys.Page].toEnum<StandbyPage>() ?: LegacySettings.page(legacyStyle) ?: defaults.page,
         face = this[SettingsKeys.Face].toEnum<ClockFace>() ?: LegacySettings.face(legacyStyle) ?: defaults.face,
@@ -118,8 +112,8 @@ internal fun Preferences.toSettings(): DockModeSettings {
             ?: defaults.accent,
         leftWidgets = left,
         rightWidgets = right,
-        leftWidget = this[SettingsKeys.LeftWidget].toEnum<WidgetKind>()?.takeIf { it in left } ?: left.first(),
-        rightWidget = this[SettingsKeys.RightWidget].toEnum<WidgetKind>()?.takeIf { it in right } ?: right.first(),
+        leftWidget = this[SettingsKeys.LeftWidget].toWidgetIn(left),
+        rightWidget = this[SettingsKeys.RightWidget].toWidgetIn(right),
         nightMode = this[SettingsKeys.Night].toEnum<NightMode>() ?: defaults.nightMode,
         nightLux = this[SettingsKeys.NightLux] ?: defaults.nightLux,
         burnInGuard = this[SettingsKeys.BurnInGuard] ?: defaults.burnInGuard,
@@ -127,6 +121,15 @@ internal fun Preferences.toSettings(): DockModeSettings {
         photos = this[SettingsKeys.Photos]?.split("\n")?.filter { it.isNotBlank() }.orEmpty(),
     )
 }
+
+/** Someone who turned events off in 1.x should not get them back after the update. */
+private fun Preferences.defaultRightWidgets(): List<WidgetKind> {
+    val widgets = DockModeSettings().rightWidgets
+    return if (this[SettingsKeys.LegacyShowCalendar] == false) widgets - WidgetKind.Agenda else widgets
+}
+
+private fun String?.toWidgetIn(widgets: List<WidgetKind>): WidgetKind =
+    toEnum<WidgetKind>()?.takeIf { it in widgets } ?: widgets.first()
 
 private inline fun <reified T : Enum<T>> String?.toEnum(): T? = enumValues<T>().firstOrNull { it.name == this }
 

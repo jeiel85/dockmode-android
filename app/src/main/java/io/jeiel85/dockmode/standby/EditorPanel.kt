@@ -95,10 +95,14 @@ internal fun EditorPanel(
                 style = MaterialTheme.typography.titleLarge,
                 color = Paper,
             )
-            IconButton(onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.action_close_editor), tint = PaperDim) }
+            IconButton(onClose) {
+                Icon(Icons.Rounded.Close, stringResource(R.string.action_close_editor), tint = PaperDim)
+            }
         }
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             when (page) {
@@ -113,7 +117,8 @@ internal fun EditorPanel(
                 Section(R.string.editor_color) { AccentPicker(settings.accent, callbacks.onAccent) }
             }
             Section(R.string.editor_night) {
-                Segments(NightMode.entries, settings.nightMode, { stringResource(it.titleRes()) }, callbacks.onNightMode)
+                val modes = NightMode.entries
+                Segments(modes, settings.nightMode, { stringResource(it.titleRes()) }, callbacks.onNightMode)
             }
         }
     }
@@ -228,7 +233,8 @@ private fun PhotoChoices(count: Int, callbacks: StandbyCallbacks) {
     )
     if (pick != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PillButton(stringResource(if (count == 0) R.string.photos_pick else R.string.photos_add), pick, primary = true)
+            val label = if (count == 0) R.string.photos_pick else R.string.photos_add
+            PillButton(stringResource(label), pick, primary = true)
             if (count > 0) PillButton(stringResource(R.string.photos_clear), { callbacks.onClearPhotos?.invoke() })
         }
     }

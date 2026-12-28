@@ -60,7 +60,13 @@ private fun DrawScope.drawSurface(c: Offset, r: Float, light: Color, contrast: F
         val at = c + Offset(spot.x * r, spot.y * r)
         val dark = Color(0xFF6A6763).copy(alpha = spot.a * 2.1f * contrast)
         drawCircle(
-            Brush.radialGradient(0f to dark, 0.55f to dark, 1f to dark.copy(alpha = 0f), center = at, radius = spot.r * r * 1.25f),
+            Brush.radialGradient(
+                0f to dark,
+                0.55f to dark,
+                1f to dark.copy(alpha = 0f),
+                center = at,
+                radius = spot.r * r * 1.25f,
+            ),
             spot.r * r * 1.25f,
             at,
         )
@@ -68,7 +74,8 @@ private fun DrawScope.drawSurface(c: Offset, r: Float, light: Color, contrast: F
     Craters.forEach { spot ->
         val at = c + Offset(spot.x * r, spot.y * r)
         val glow = Color.White.copy(alpha = spot.a * contrast)
-        drawCircle(Brush.radialGradient(listOf(glow, glow.copy(alpha = 0f)), at, spot.r * r * 1.8f), spot.r * r * 1.8f, at)
+        val spread = spot.r * r * 1.8f
+        drawCircle(Brush.radialGradient(listOf(glow, glow.copy(alpha = 0f)), at, spread), spread, at)
     }
 }
 

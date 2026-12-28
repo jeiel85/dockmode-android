@@ -12,7 +12,11 @@ object Formatters {
         is24Hour: Boolean = true,
         timeZone: TimeZone = TimeZone.getDefault(),
     ): String {
-        val pattern = if (is24Hour) "HH:mm" else if (locale.language == "ko") "a h:mm" else "h:mm a"
+        val pattern = when {
+            is24Hour -> "HH:mm"
+            locale.language == "ko" -> "a h:mm"
+            else -> "h:mm a"
+        }
         return SimpleDateFormat(pattern, locale).apply { this.timeZone = timeZone }.format(Date(millis))
     }
 

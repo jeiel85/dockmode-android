@@ -52,7 +52,12 @@ fun WordsFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, 
             verticalArrangement = Arrangement.spacedBy(unit * 0.05f),
         ) {
             if (currentLocale().language == "ko") {
-                KoreanBoard(clock, WordClock.koreanCells(time.hour, time.minute), colors, Modifier.weight(1f).fillMaxWidth())
+                KoreanBoard(
+                    clock,
+                    WordClock.koreanCells(time.hour, time.minute),
+                    colors,
+                    Modifier.weight(1f).fillMaxWidth(),
+                )
             } else {
                 EnglishWords(WordClock.english(time.hour, time.minute), colors, Modifier.weight(1f).fillMaxWidth())
             }
@@ -103,7 +108,11 @@ private fun BoardLetter(char: Char, lit: Boolean, colors: AccentColors, size: Dp
         animationSpec = tween(900),
         label = "letter",
     )
-    Text(char.toString(), style = displayText(size, if (lit) FontWeight.ExtraBold else FontWeight.SemiBold), color = color)
+    Text(
+        char.toString(),
+        style = displayText(size, if (lit) FontWeight.ExtraBold else FontWeight.SemiBold),
+        color = color,
+    )
 }
 
 @Composable
@@ -122,7 +131,9 @@ private fun EnglishWords(words: List<String>, colors: AccentColors, modifier: Mo
             words.forEachIndexed { index, word ->
                 Text(
                     word,
-                    style = displayText(size, FontWeight.Bold, Outfit).let { it.copy(lineHeight = it.fontSize * 1.08f) },
+                    style = displayText(size, FontWeight.Bold, Outfit).let {
+                        it.copy(lineHeight = it.fontSize * 1.08f)
+                    },
                     color = if (index == 0) colors.main else colors.soft,
                     maxLines = 1,
                 )

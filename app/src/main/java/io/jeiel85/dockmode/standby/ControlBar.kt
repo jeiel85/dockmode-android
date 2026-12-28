@@ -1,5 +1,6 @@
 package io.jeiel85.dockmode.standby
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -68,9 +69,9 @@ internal fun ControlBar(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BarButton(Icons.Rounded.Widgets, stringResource(R.string.page_widgets), page == StandbyPage.Widgets) { onPage(StandbyPage.Widgets) }
-        BarButton(Icons.Rounded.Image, stringResource(R.string.page_photos), page == StandbyPage.Photos) { onPage(StandbyPage.Photos) }
-        BarButton(Icons.Rounded.Schedule, stringResource(R.string.page_clock), page == StandbyPage.Clock) { onPage(StandbyPage.Clock) }
+        PageButton(Icons.Rounded.Widgets, R.string.page_widgets, StandbyPage.Widgets, page, onPage)
+        PageButton(Icons.Rounded.Image, R.string.page_photos, StandbyPage.Photos, page, onPage)
+        PageButton(Icons.Rounded.Schedule, R.string.page_clock, StandbyPage.Clock, page, onPage)
         Box(Modifier.padding(horizontal = 6.dp).size(1.dp, 24.dp).background(GlassEdge))
         BarButton(Icons.Rounded.Tune, stringResource(R.string.action_edit), false, onEdit)
         BarButton(
@@ -82,6 +83,15 @@ internal fun ControlBar(
         )
     }
 }
+
+@Composable
+private fun PageButton(
+    icon: ImageVector,
+    @StringRes label: Int,
+    target: StandbyPage,
+    current: StandbyPage,
+    onPage: (StandbyPage) -> Unit,
+) = BarButton(icon, stringResource(label), target == current, { onPage(target) })
 
 @Composable
 private fun BarButton(

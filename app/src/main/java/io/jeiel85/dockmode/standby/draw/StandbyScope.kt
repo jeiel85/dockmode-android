@@ -2,7 +2,6 @@ package io.jeiel85.dockmode.standby.draw
 
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
@@ -20,13 +19,6 @@ import androidx.compose.ui.unit.em
 import io.jeiel85.dockmode.ui.theme.Pretendard
 import io.jeiel85.dockmode.util.ClockTime
 import java.util.Locale
-
-/**
- * Current time for everything on the standby screen. Reading [millis] recomposes every second, so
- * composables that only show minutes use [rememberMinute].
- */
-@Immutable
-class StandbyClock(val millis: () -> Long, val is24Hour: Boolean)
 
 /** Start of the current minute in epoch millis; changes once a minute. */
 @Composable

@@ -130,8 +130,11 @@ internal fun MoonWidget(clock: StandbyClock, colors: AccentColors, unit: Dp) {
         verticalArrangement = Arrangement.spacedBy(unit * 0.05f, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Canvas(Modifier.size(unit * 0.6f)) { drawMoon(Offset(size.width / 2, size.height / 2), size.minDimension / 2, phase) }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 0.03f)) {
+        Canvas(Modifier.size(unit * 0.6f)) { drawMoon(center, size.minDimension / 2, phase) }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(unit * 0.03f),
+        ) {
             Text(stringResource(phase.name.titleRes()), style = displayText(unit * 0.078f), color = Paper)
             Text(
                 "${(phase.illumination * 100).roundToInt()}%",
@@ -165,13 +168,18 @@ internal fun WorldWidget(clock: StandbyClock, colors: AccentColors, unit: Dp) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Column {
                     Text(stringResource(city.nameRes), style = displayText(unit * 0.078f), color = Paper, maxLines = 1)
-                    Text(offsetText(city), style = displayText(unit * 0.052f, FontWeight.Medium), color = PaperDim, maxLines = 1)
+                    Text(
+                        offsetText(city),
+                        style = displayText(unit * 0.052f, FontWeight.Medium),
+                        color = PaperDim,
+                        maxLines = 1,
+                    )
                 }
                 Box(contentAlignment = Alignment.CenterEnd) {
                     Text(
                         city.time.digits(clock.is24Hour),
                         style = displayText(unit * 0.16f, FontWeight.Normal, Outfit),
-                        color = if (city.time.hour in 7..18) colors.main else PaperFaint.copy(red = 0.55f, green = 0.55f, blue = 0.6f),
+                        color = if (city.time.hour in 7..18) colors.main else MoonTone,
                         maxLines = 1,
                     )
                 }
@@ -194,3 +202,5 @@ private fun offsetText(city: WorldCities.CityTime): String {
     val signed = if (hours > 0) "+$number" else number
     return stringResource(R.string.world_offset, day, signed)
 }
+
+private val MoonTone = Color(0.55f, 0.55f, 0.6f, PaperFaint.alpha)

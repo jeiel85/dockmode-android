@@ -84,9 +84,14 @@ private fun WidgetStack(
     val widgets = state.settings.widgets(side)
     val current by rememberUpdatedState(widgets)
     val report by rememberUpdatedState(onWidget)
-    val pager = rememberPagerState(widgets.indexOf(state.settings.currentWidget(side)).coerceAtLeast(0)) { current.size }
+    val first = widgets.indexOf(state.settings.currentWidget(side)).coerceAtLeast(0)
+    val pager = rememberPagerState(first) { current.size }
     LaunchedEffect(pager) {
-        snapshotFlow { current.getOrNull(pager.settledPage) }.filterNotNull().distinctUntilChanged().drop(1).collect { report(it) }
+        snapshotFlow { current.getOrNull(pager.settledPage) }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { report(it) }
     }
     Box(modifier.clipToBounds()) {
         VerticalPager(
@@ -100,7 +105,7 @@ private fun WidgetStack(
         }
         val dots by animateFloatAsState(
             targetValue = if (pager.isScrollInProgress && widgets.size > 1) 1f else 0f,
-            animationSpec = tween(if (pager.isScrollInProgress) 150 else 900, delayMillis = if (pager.isScrollInProgress) 0 else 500),
+            animationSpec = if (pager.isScrollInProgress) tween(150) else tween(900, delayMillis = 500),
             label = "dots",
         )
         Column(
@@ -109,7 +114,8 @@ private fun WidgetStack(
         ) {
             widgets.indices.forEach { index ->
                 val on = index == pager.currentPage
-                Box(Modifier.size(5.dp, if (on) 14.dp else 5.dp).clip(CircleShape).background(Paper.copy(alpha = if (on) 0.95f else 0.35f)))
+                val tone = Paper.copy(alpha = if (on) 0.95f else 0.35f)
+                Box(Modifier.size(5.dp, if (on) 14.dp else 5.dp).clip(CircleShape).background(tone))
             }
         }
     }

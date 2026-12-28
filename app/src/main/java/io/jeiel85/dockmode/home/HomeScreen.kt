@@ -199,7 +199,8 @@ private fun Showcase(state: HomeUiState, clock: StandbyClock, actions: HomeActio
         ) {
             ClockFace.entries.indices.forEach { index ->
                 val on = index == pager.currentPage
-                Box(Modifier.size(if (on) 18.dp else 6.dp, 6.dp).clip(CircleShape).background(Paper.copy(alpha = if (on) 1f else 0.25f)))
+                val tone = Paper.copy(alpha = if (on) 1f else 0.25f)
+                Box(Modifier.size(if (on) 18.dp else 6.dp, 6.dp).clip(CircleShape).background(tone))
             }
         }
         Text(
@@ -208,7 +209,10 @@ private fun Showcase(state: HomeUiState, clock: StandbyClock, actions: HomeActio
             color = Paper,
             modifier = Modifier.padding(top = 12.dp),
         )
-        Box(Modifier.heightIn(min = 60.dp).padding(top = 8.dp, start = 20.dp, end = 20.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.heightIn(min = 60.dp).padding(top = 8.dp, start = 20.dp, end = 20.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             if (face.usesAccent) {
                 AccentPicker(settings.accent, actions.onAccent)
             } else {
@@ -236,18 +240,29 @@ private fun StartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .testTag("start_standby_button"),
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(R.string.home_start_standby), style = MaterialTheme.typography.titleMedium, color = Color.Black)
+        Text(
+            stringResource(R.string.home_start_standby),
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.Black,
+        )
     }
 }
 
 @Composable
-private fun SetupRows(state: HomeUiState, saver: ScreenSaverStatus, actions: HomeActions, modifier: Modifier = Modifier) {
+private fun SetupRows(
+    state: HomeUiState,
+    saver: ScreenSaverStatus,
+    actions: HomeActions,
+    modifier: Modifier = Modifier,
+) {
     val photoCount = state.preview.settings.photos.size
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         RowGroup {
             LinkRow(
                 title = stringResource(R.string.auto_start_title),
-                body = stringResource(if (saver == ScreenSaverStatus.Selected) R.string.auto_start_on_body else R.string.auto_start_body),
+                body = stringResource(
+                    if (saver == ScreenSaverStatus.Selected) R.string.auto_start_on_body else R.string.auto_start_body,
+                ),
                 onClick = actions.onScreenSaver,
                 icon = Icons.Rounded.BatteryChargingFull,
                 status = when (saver) {

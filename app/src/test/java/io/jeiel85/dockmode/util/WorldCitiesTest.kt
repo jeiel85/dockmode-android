@@ -12,7 +12,8 @@ class WorldCitiesTest {
     @Test
     fun `seoul sees new york yesterday and skips tokyo`() {
         val cities = WorldCities.at(now, TimeZone.getTimeZone("Asia/Seoul"))
-        assertEquals(listOf(R.string.city_new_york, R.string.city_london, R.string.city_sydney), cities.map { it.nameRes })
+        val expected = listOf(R.string.city_new_york, R.string.city_london, R.string.city_sydney)
+        assertEquals(expected, cities.map { it.nameRes })
         assertEquals(ClockTime(20, 28, 0), cities[0].time)
         assertEquals(-1, cities[0].dayOffset)
         assertEquals(-14 * 60, cities[0].offsetMinutes)

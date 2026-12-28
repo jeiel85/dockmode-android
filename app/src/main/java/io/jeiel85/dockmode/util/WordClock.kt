@@ -60,9 +60,8 @@ object WordClock {
         12 to listOf(at(0, 3), at(0, 5)),
     )
 
-    private val ENGLISH_NUMBERS = listOf(
-        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
-        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
-    )
+    private const val TO_TEN = "zero one two three four five six seven eight nine ten"
+    private const val TEENS = "eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+    private val ENGLISH_NUMBERS = "$TO_TEN $TEENS".split(" ")
     private val ENGLISH_TENS = listOf("", "ten", "twenty", "thirty", "forty", "fifty")
 }

@@ -83,7 +83,8 @@ private fun Slideshow(photos: List<String>, onBroken: (String) -> Unit) {
             index++
         }
     }
-    Crossfade(photos[index % photos.size] to index, animationSpec = tween(FADE_MILLIS), label = "photo") { (photo, turn) ->
+    val shown = photos[index % photos.size] to index
+    Crossfade(shown, animationSpec = tween(FADE_MILLIS), label = "photo") { (photo, turn) ->
         val zoom = remember { Animatable(0f) }
         LaunchedEffect(Unit) { zoom.animateTo(1f, tween(PHOTO_MILLIS + FADE_MILLIS, easing = LinearEasing)) }
         AsyncImage(
@@ -110,7 +111,11 @@ private fun PhotoClock(clock: StandbyClock) {
     val glyphs = rememberDigitGlyphs(R.font.outfit_bold)
     BoxWithConstraints(
         Modifier.fillMaxSize().background(
-            Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.62f)),
+            Brush.verticalGradient(
+                0f to Color.Transparent,
+                0.45f to Color.Transparent,
+                1f to Color.Black.copy(alpha = 0.62f),
+            ),
         ),
     ) {
         val unit = min(maxWidth, maxHeight)
@@ -118,7 +123,11 @@ private fun PhotoClock(clock: StandbyClock) {
             Modifier.align(Alignment.BottomStart).pixelShift().padding(unit * 0.09f),
             verticalArrangement = Arrangement.spacedBy(unit * 0.035f),
         ) {
-            Text(Formatters.formatDate(minute, currentLocale()), style = displayText(unit * 0.052f), color = Color.White)
+            Text(
+                Formatters.formatDate(minute, currentLocale()),
+                style = displayText(unit * 0.052f),
+                color = Color.White,
+            )
             RollingDigits(
                 text = time.digits(clock.is24Hour),
                 glyphs = glyphs,

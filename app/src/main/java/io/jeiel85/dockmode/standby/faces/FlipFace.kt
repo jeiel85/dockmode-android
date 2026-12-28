@@ -65,19 +65,21 @@ fun FlipFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
         val unit = min(maxWidth, maxHeight)
         val label = unit * 0.052f
         val gap = unit * 0.05f
+        val landscape = maxWidth > maxHeight
+        val upright = Modifier.size(maxWidth, maxWidth * 0.8f)
         Column(
             Modifier.fillMaxSize().pixelShift().padding(horizontal = unit * 0.1f, vertical = unit * 0.08f),
             verticalArrangement = Arrangement.spacedBy(unit * 0.05f, Alignment.CenterVertically),
         ) {
-            if (maxWidth > maxHeight) {
+            if (landscape) {
                 Row(Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(gap)) {
                     FlipCard(hours, glyphs, colors, period, Modifier.weight(1f).fillMaxSize())
                     FlipCard(minutes, glyphs, colors, null, Modifier.weight(1f).fillMaxSize())
                 }
             } else {
                 Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(gap, Alignment.CenterVertically)) {
-                    FlipCard(hours, glyphs, colors, period, Modifier.weight(1f, fill = false).size(maxWidth, maxWidth * 0.8f))
-                    FlipCard(minutes, glyphs, colors, null, Modifier.weight(1f, fill = false).size(maxWidth, maxWidth * 0.8f))
+                    FlipCard(hours, glyphs, colors, period, Modifier.weight(1f, fill = false).then(upright))
+                    FlipCard(minutes, glyphs, colors, null, Modifier.weight(1f, fill = false).then(upright))
                 }
             }
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -156,7 +158,11 @@ private fun FlapHalf(
             val plate = if (upper) {
                 Brush.verticalGradient(listOf(lerp(card, Color.White, 0.07f), card), 0f, half)
             } else {
-                Brush.verticalGradient(listOf(lerp(card, Color.Black, 0.30f), lerp(card, Color.Black, 0.08f)), half, size.height)
+                Brush.verticalGradient(
+                    listOf(lerp(card, Color.Black, 0.30f), lerp(card, Color.Black, 0.08f)),
+                    half,
+                    size.height,
+                )
             }
             drawRoundRect(plate, cornerRadius = radius)
             val height = minOf(size.height * 0.74f, size.width * 0.84f / (glyphs.cell * 2 + 0.08f))

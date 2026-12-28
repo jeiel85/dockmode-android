@@ -19,9 +19,6 @@ import io.jeiel85.dockmode.standby.draw.StandbyClock
 import io.jeiel85.dockmode.ui.theme.AccentColors
 import io.jeiel85.dockmode.ui.theme.Panel
 
-/** What a widget can ask the host for. Null when the host cannot do it (screen saver). */
-class WidgetActions(val onRequestCalendar: (() -> Unit)? = null)
-
 @Composable
 fun WidgetView(
     kind: WidgetKind,

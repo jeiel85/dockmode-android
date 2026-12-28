@@ -95,10 +95,17 @@ fun SettingsScreen(settings: DockModeSettings, hasLightSensor: Boolean, actions:
                 IconButton(actions.onBack, Modifier.testTag("settings_back_button")) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Paper)
                 }
-                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge, color = Paper)
+                Text(
+                    stringResource(R.string.settings_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Paper,
+                )
             }
             Column(
-                Modifier.widthIn(max = 640.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+                Modifier
+                    .widthIn(max = 640.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 NightGroup(settings, hasLightSensor, actions)
@@ -153,7 +160,11 @@ private fun NightGroup(settings: DockModeSettings, hasLightSensor: Boolean, acti
         if (settings.nightMode == NightMode.Auto && hasLightSensor) {
             RowDivider()
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(stringResource(R.string.settings_night_level), style = MaterialTheme.typography.titleMedium, color = Paper)
+                Text(
+                    stringResource(R.string.settings_night_level),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Paper,
+                )
                 Segments(LUX_STEPS, settings.nightLux, { stringResource(luxLabel(it)) }, actions.onNightLux)
             }
         }
@@ -172,7 +183,11 @@ private fun PhotoGroup(count: Int, actions: SettingsActions) {
     RowGroup(title = stringResource(R.string.photos_title)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(
-                if (count == 0) stringResource(R.string.photos_body) else pluralStringResource(R.plurals.photos_count, count, count),
+                if (count == 0) {
+                    stringResource(R.string.photos_body)
+                } else {
+                    pluralStringResource(R.plurals.photos_count, count, count)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = PaperDim,
             )
@@ -189,7 +204,10 @@ private fun PhotoGroup(count: Int, actions: SettingsActions) {
 private fun About() {
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
-    Column(Modifier.padding(horizontal = 4.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(
+        Modifier.padding(horizontal = 4.dp).padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         Text(
             stringResource(R.string.app_name) + " " + version,
             style = MaterialTheme.typography.labelMedium,

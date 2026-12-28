@@ -49,7 +49,11 @@ fun SkyFace(clock: StandbyClock, state: StandbyUiState, modifier: Modifier = Mod
         val unit = min(maxWidth, maxHeight)
         val landscape = maxWidth > maxHeight
         Column(
-            Modifier.fillMaxSize().pixelShift().padding(horizontal = unit * 0.12f).padding(top = unit * if (landscape) 0.13f else 0.32f),
+            Modifier
+                .fillMaxSize()
+                .pixelShift()
+                .padding(horizontal = unit * 0.12f)
+                .padding(top = unit * if (landscape) 0.13f else 0.32f),
             verticalArrangement = Arrangement.spacedBy(unit * 0.05f),
             horizontalAlignment = Alignment.Start,
         ) {
@@ -103,7 +107,8 @@ private fun Modifier.landscape(sky: SkyModel, moon: MoonPhase): Modifier = drawW
         ridges.forEachIndexed { layer, path ->
             val depth = (layer + 1) / ridges.size.toFloat()
             val tone = lerp(lerp(horizon, middle, 0.45f), night, 0.20f + 0.70f * depth)
-            drawPath(path, Brush.verticalGradient(listOf(tone, lerp(tone, night, 0.45f)), ground - unit * 0.2f, size.height))
+            val fill = listOf(tone, lerp(tone, night, 0.45f))
+            drawPath(path, Brush.verticalGradient(fill, ground - unit * 0.2f, size.height))
         }
     }
 }
@@ -120,15 +125,15 @@ private fun DrawScope.drawStars(amount: Float, unit: Float) {
 
 private fun DrawScope.drawSun(at: Offset, unit: Float, horizon: Color, altitude: Float) {
     val warm = lerp(horizon, Color(0xFFFFF6DC), 0.35f + 0.65f * altitude)
-    drawCircle(Brush.radialGradient(listOf(warm.copy(alpha = 0.55f), warm.copy(alpha = 0f)), at, unit * 0.62f), unit * 0.62f, at)
-    drawCircle(Brush.radialGradient(listOf(warm.copy(alpha = 0.8f), warm.copy(alpha = 0f)), at, unit * 0.17f), unit * 0.17f, at)
+    drawGlow(warm, 0.55f, at, unit * 0.62f)
+    drawGlow(warm, 0.8f, at, unit * 0.17f)
     drawCircle(lerp(warm, Color.White, 0.55f), unit * 0.066f, at)
 }
 
 private fun DrawScope.drawMoonlight(at: Offset, unit: Float, moon: MoonPhase, altitude: Float) {
     val glow = Color(0xFFC9D6FF)
     val strength = (0.12f + 0.22f * moon.illumination.toFloat()) * (0.4f + 0.6f * altitude)
-    drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = strength), glow.copy(alpha = 0f)), at, unit * 0.42f), unit * 0.42f, at)
+    drawGlow(glow, strength, at, unit * 0.42f)
     drawMoon(at, unit * 0.075f, moon)
 }
 
@@ -144,10 +149,17 @@ private fun ridge(size: Size, ground: Float, layer: Int): Path {
         for (i in 0..steps) {
             val x = size.width * i / steps
             val u = x / unit * 2f * PI.toFloat()
-            val wave = sin(u * 0.36f + phase) * 0.6f + sin(u * 0.83f + phase * 1.7f) * 0.3f + sin(u * 1.9f + phase * 3.1f) * 0.1f
+            val wave = sin(u * 0.36f + phase) * 0.6f +
+                sin(u * 0.83f + phase * 1.7f) * 0.3f +
+                sin(u * 1.9f + phase * 3.1f) * 0.1f
             lineTo(x, base - amplitude * wave)
         }
         lineTo(size.width, size.height)
         close()
     }
+}
+
+private fun DrawScope.drawGlow(color: Color, strength: Float, at: Offset, radius: Float) {
+    val fade = listOf(color.copy(alpha = strength), color.copy(alpha = 0f))
+    drawCircle(Brush.radialGradient(fade, at, radius), radius, at)
 }

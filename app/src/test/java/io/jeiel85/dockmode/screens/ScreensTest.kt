@@ -79,7 +79,10 @@ class ScreensTest(private val shot: Shot) {
         private const val TABLET = "ko-rKR-w1024dp-h640dp-land-notnight-320dpi"
 
         private fun at(hour: Int, minute: Int, second: Int = 36): Long =
-            LocalDateTime.of(2026, 12, 28, hour, minute, second).atZone(ZoneId.of("Asia/Seoul")).toInstant().toEpochMilli()
+            LocalDateTime.of(2026, 12, 28, hour, minute, second)
+                .atZone(ZoneId.of("Asia/Seoul"))
+                .toInstant()
+                .toEpochMilli()
 
         private val events = listOf(
             CalendarEventSummary(1, "주간 회의", at(11, 0), at(12, 0), false),
@@ -87,7 +90,11 @@ class ScreensTest(private val shot: Shot) {
             CalendarEventSummary(3, "치과 예약", at(17, 0), at(17, 40), false),
         )
 
-        private fun state(settings: DockModeSettings, withEvents: Boolean = false, night: Boolean = false) = StandbyUiState(
+        private fun state(
+            settings: DockModeSettings,
+            withEvents: Boolean = false,
+            night: Boolean = false,
+        ) = StandbyUiState(
             settings = settings,
             battery = BatteryStatus(ChargingState.Charging, 72, 48 * 60_000L),
             calendar = if (withEvents) CalendarPanelState.Events else CalendarPanelState.PermissionRequired,
@@ -148,7 +155,8 @@ class ScreensTest(private val shot: Shot) {
             add(standby("face-Words-en", PHONE_EN, state(face(ClockFace.Words)), is24Hour = false))
             add(standby("face-Flip-12h", PHONE, state(face(ClockFace.Flip)), at(21, 5), is24Hour = false))
             add(standby("night-Bold", PHONE, state(face(ClockFace.Bold), night = true), at(1, 11)))
-            add(standby("night-widgets", PHONE, state(widgets(WidgetKind.Analog, WidgetKind.Month, Accent.Azure), night = true)))
+            val nightWidgets = widgets(WidgetKind.Analog, WidgetKind.Month, Accent.Azure)
+            add(standby("night-widgets", PHONE, state(nightWidgets, night = true)))
             val pairs = listOf(
                 Triple(WidgetKind.Analog, WidgetKind.Month, Accent.Coral),
                 Triple(WidgetKind.Digital, WidgetKind.Agenda, Accent.Azure),

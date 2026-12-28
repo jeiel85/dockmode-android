@@ -31,7 +31,7 @@ fun BoldFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
     val glyphs = rememberDigitGlyphs(R.font.big_shoulders)
     val digits = time.digits(clock.is24Hour)
     val hourBrush = Brush.verticalGradient(listOf(colors.main, colors.main), startY = 0f, endY = 1f)
-    val minuteBrush = Brush.verticalGradient(listOf(colors.soft, colors.soft.copy(alpha = 0.82f)), startY = 0f, endY = 1f)
+    val minuteBrush = Brush.verticalGradient(listOf(colors.soft, colors.soft.copy(alpha = 0.82f)), 0f, 1f)
 
     BoxWithConstraints(modifier.fillMaxSize().background(Ink)) {
         val unit = min(maxWidth, maxHeight)
@@ -61,8 +61,9 @@ fun BoldFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
                 verticalArrangement = Arrangement.spacedBy(inset * 0.8f, Alignment.CenterVertically),
             ) {
                 DateText(clock, label, colors.main)
-                RollingDigits(hours, glyphs, { hourBrush }, Modifier.weight(1f, fill = false).fillMaxSize(), align = 0f, alignY = 1f)
-                RollingDigits(minutes, glyphs, { minuteBrush }, Modifier.weight(1f, fill = false).fillMaxSize(), align = 0f, alignY = 0f)
+                val half = Modifier.weight(1f, fill = false).fillMaxSize()
+                RollingDigits(hours, glyphs, { hourBrush }, half, align = 0f, alignY = 1f)
+                RollingDigits(minutes, glyphs, { minuteBrush }, half, align = 0f, alignY = 0f)
                 StatusText(state, clock, label, colors.soft)
             }
         }

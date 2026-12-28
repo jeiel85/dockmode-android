@@ -58,7 +58,8 @@ class PhotoPicker(val pick: () -> Unit, val clear: () -> Unit)
 fun rememberPhotoPicker(photos: List<String>, onChange: (List<String>) -> Unit): PhotoPicker {
     val context = LocalContext.current
     val current = rememberUpdatedState(photos)
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK)) { picked ->
+    val contract = ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK)
+    val launcher = rememberLauncherForActivityResult(contract) { picked ->
         val kept = picked.filter { uri -> context.keepAccess(uri) }.map(Uri::toString)
         if (kept.isNotEmpty()) {
             val all = (current.value + kept).distinct()

@@ -27,17 +27,6 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Colours of a watch dial. */
-class DialColors(
-    val faceCenter: Color,
-    val faceEdge: Color,
-    val rim: Color,
-    val mark: Color,
-    val markDim: Color,
-    val hand: Color,
-    val second: Color,
-)
-
 @Composable
 fun AnalogDial(clock: StandbyClock, colors: DialColors, modifier: Modifier = Modifier) {
     val glyphs = rememberDigitGlyphs(R.font.outfit_bold)

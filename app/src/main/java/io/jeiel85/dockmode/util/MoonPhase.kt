@@ -27,7 +27,16 @@ data class MoonPhase(val elongation: Double) {
             else -> Name.WaningCrescent
         }
 
-    enum class Name { New, WaxingCrescent, FirstQuarter, WaxingGibbous, Full, WaningGibbous, LastQuarter, WaningCrescent }
+    enum class Name {
+        New,
+        WaxingCrescent,
+        FirstQuarter,
+        WaxingGibbous,
+        Full,
+        WaningGibbous,
+        LastQuarter,
+        WaningCrescent,
+    }
 
     companion object {
         private const val J2000_MILLIS = 946_728_000_000.0

@@ -32,7 +32,9 @@ fun StandbyRoute(
     val loaded by viewModel.uiState.collectAsStateWithLifecycle()
     val now = viewModel.now.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val clock = remember(context) { StandbyClock(millis = { now.value }, is24Hour = DateFormat.is24HourFormat(context)) }
+    val clock = remember(context) {
+        StandbyClock(millis = { now.value }, is24Hour = DateFormat.is24HourFormat(context))
+    }
 
     val state = loaded
     if (state == null) {
@@ -60,7 +62,11 @@ fun StandbyRoute(
             StandbyScreen(
                 state,
                 clock,
-                base.copy(onRequestCalendar = calendar.request, onPickPhotos = picker.pick, onClearPhotos = picker.clear),
+                base.copy(
+                    onRequestCalendar = calendar.request,
+                    onPickPhotos = picker.pick,
+                    onClearPhotos = picker.clear,
+                ),
             )
         }
     }

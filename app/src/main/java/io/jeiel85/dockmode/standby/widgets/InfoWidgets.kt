@@ -132,7 +132,12 @@ internal fun AgendaWidget(
     val minute by clock.rememberMinute()
     val locale = currentLocale()
     Column(Modifier.fillMaxSize().padding(unit * 0.095f)) {
-        Text(Formatters.formatWeekday(minute, locale), style = displayText(unit * 0.068f), color = colors.main, maxLines = 1)
+        Text(
+            Formatters.formatWeekday(minute, locale),
+            style = displayText(unit * 0.068f),
+            color = colors.main,
+            maxLines = 1,
+        )
         Text(
             Formatters.formatMonthDay(minute, locale),
             style = displayText(unit * 0.135f, FontWeight.Bold),
@@ -232,13 +237,21 @@ internal fun BatteryWidget(clock: StandbyClock, battery: BatteryStatus, unit: Dp
                 drawArc(color.copy(alpha = 0.14f), 0f, 360f, false, inset, arc, style = Stroke(width))
                 rotate(-90f) {
                     val start = lerp(color, Color.Black, 0.35f)
-                    val sweepBrush = Brush.sweepGradient(0f to start, sweep.coerceIn(0.01f, 0.99f) to color, 1f to color)
-                    drawArc(sweepBrush, 0f, 360f * sweep, false, inset, arc, style = Stroke(width, cap = StrokeCap.Round))
+                    val end = sweep.coerceIn(0.01f, 0.99f)
+                    val brush = Brush.sweepGradient(0f to start, end to color, 1f to color)
+                    drawArc(brush, 0f, 360f * sweep, false, inset, arc, style = Stroke(width, cap = StrokeCap.Round))
                 }
-                if (charging) drawPath(boltPath(Offset(size.width / 2, size.height * 0.255f), size.height * 0.13f), color)
+                if (charging) {
+                    drawPath(boltPath(Offset(size.width / 2, size.height * 0.255f), size.height * 0.13f), color)
+                }
             }
             Row(Modifier.padding(top = unit * 0.05f), verticalAlignment = Alignment.Bottom) {
-                Text(level?.toString() ?: "–", style = displayText(unit * 0.23f, FontWeight.Bold, Outfit), color = Paper, maxLines = 1)
+                Text(
+                    level?.toString() ?: "–",
+                    style = displayText(unit * 0.23f, FontWeight.Bold, Outfit),
+                    color = Paper,
+                    maxLines = 1,
+                )
                 Text(
                     "%",
                     style = displayText(unit * 0.09f, FontWeight.Bold, Outfit),
@@ -247,7 +260,12 @@ internal fun BatteryWidget(clock: StandbyClock, battery: BatteryStatus, unit: Dp
                 )
             }
         }
-        Text(batteryText(battery, minute, clock.is24Hour), style = displayText(unit * 0.062f), color = PaperDim, maxLines = 1)
+        Text(
+            batteryText(battery, minute, clock.is24Hour),
+            style = displayText(unit * 0.062f),
+            color = PaperDim,
+            maxLines = 1,
+        )
     }
 }
 
@@ -275,9 +293,19 @@ internal fun AlarmWidget(clock: StandbyClock, colors: AccentColors, alarmMillis:
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(unit * 0.045f, Alignment.CenterVertically),
     ) {
-        Icon(Icons.Rounded.Alarm, null, Modifier.size(unit * 0.17f), tint = if (alarmMillis == null) PaperFaint else colors.main)
+        Icon(
+            Icons.Rounded.Alarm,
+            null,
+            Modifier.size(unit * 0.17f),
+            tint = if (alarmMillis == null) PaperFaint else colors.main,
+        )
         if (alarmMillis == null) {
-            Text(stringResource(R.string.alarm_none), style = displayText(unit * 0.075f), color = PaperDim, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.alarm_none),
+                style = displayText(unit * 0.075f),
+                color = PaperDim,
+                textAlign = TextAlign.Center,
+            )
             return@Column
         }
         if (!clock.is24Hour) {
