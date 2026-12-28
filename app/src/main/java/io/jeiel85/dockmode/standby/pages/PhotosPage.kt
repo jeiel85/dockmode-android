@@ -49,6 +49,7 @@ import io.jeiel85.dockmode.standby.draw.pixelShift
 import io.jeiel85.dockmode.standby.draw.rememberDigitGlyphs
 import io.jeiel85.dockmode.standby.draw.rememberMinute
 import io.jeiel85.dockmode.standby.draw.rememberMinuteTime
+import io.jeiel85.dockmode.standby.draw.spokenTime
 import io.jeiel85.dockmode.ui.theme.AccentColors
 import io.jeiel85.dockmode.ui.theme.Ink
 import io.jeiel85.dockmode.ui.theme.Paper
@@ -134,7 +135,7 @@ private fun PhotoClock(clock: StandbyClock) {
                 glyphs = glyphs,
                 brush = { SolidColor(Color.White) },
                 align = 0f,
-                modifier = Modifier.width(unit * 0.7f).height(unit * 0.17f),
+                modifier = Modifier.width(unit * 0.7f).height(unit * 0.17f).spokenTime(clock),
             )
         }
     }

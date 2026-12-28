@@ -44,6 +44,7 @@ import io.jeiel85.dockmode.standby.draw.drawMoon
 import io.jeiel85.dockmode.standby.draw.rememberDigitGlyphs
 import io.jeiel85.dockmode.standby.draw.rememberMinute
 import io.jeiel85.dockmode.standby.draw.rememberMinuteTime
+import io.jeiel85.dockmode.standby.draw.spokenTime
 import io.jeiel85.dockmode.standby.faces.AnalogDial
 import io.jeiel85.dockmode.standby.faces.DialColors
 import io.jeiel85.dockmode.ui.theme.AccentColors
@@ -60,7 +61,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun AnalogWidget(clock: StandbyClock, colors: AccentColors, night: Boolean, unit: Dp) {
     val dial = remember(colors, night) { if (night) nightDial() else dayDial(colors) }
-    AnalogDial(clock, dial, Modifier.size(unit * 0.88f))
+    AnalogDial(clock, dial, Modifier.size(unit * 0.88f).spokenTime(clock))
 }
 
 /** A white dial would light up a dark bedroom, so at night only the marks and the hands are bright. */
@@ -134,7 +135,7 @@ internal fun DigitalWidget(clock: StandbyClock, colors: AccentColors, unit: Dp) 
             glyphs = glyphs,
             brush = { SolidColor(Paper) },
             tracking = 0.09f,
-            modifier = Modifier.fillMaxWidth().height(unit * 0.32f),
+            modifier = Modifier.fillMaxWidth().height(unit * 0.32f).spokenTime(clock),
         )
         Text(Formatters.formatMonthDay(minute, locale), style = displayText(unit * 0.075f), color = PaperDim)
     }

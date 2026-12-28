@@ -22,6 +22,7 @@ import io.jeiel85.dockmode.standby.draw.StandbyClock
 import io.jeiel85.dockmode.standby.draw.currentLocale
 import io.jeiel85.dockmode.standby.draw.displayText
 import io.jeiel85.dockmode.standby.draw.rememberMinute
+import io.jeiel85.dockmode.standby.draw.spokenTime
 import io.jeiel85.dockmode.ui.theme.AccentColors
 import io.jeiel85.dockmode.util.Formatters
 
@@ -33,12 +34,14 @@ fun ClockFaceView(
     state: StandbyUiState,
     modifier: Modifier = Modifier,
 ) {
+    // The words face says its own words.
+    val spoken = if (face == ClockFace.Words) modifier else modifier.spokenTime(clock)
     when (face) {
-        ClockFace.Bold -> BoldFace(clock, colors, state, modifier)
-        ClockFace.Dial -> DialFace(clock, colors, state, modifier)
-        ClockFace.Sky -> SkyFace(clock, state, modifier)
-        ClockFace.Flip -> FlipFace(clock, colors, state, modifier)
-        ClockFace.Serif -> SerifFace(clock, colors, state, modifier)
+        ClockFace.Bold -> BoldFace(clock, colors, state, spoken)
+        ClockFace.Dial -> DialFace(clock, colors, state, spoken)
+        ClockFace.Sky -> SkyFace(clock, state, spoken)
+        ClockFace.Flip -> FlipFace(clock, colors, state, spoken)
+        ClockFace.Serif -> SerifFace(clock, colors, state, spoken)
         ClockFace.Words -> WordsFace(clock, colors, state, modifier)
     }
 }

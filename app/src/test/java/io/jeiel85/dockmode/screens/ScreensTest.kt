@@ -3,6 +3,8 @@ package io.jeiel85.dockmode.screens
 import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.jeiel85.dockmode.data.screensaver.ScreenSaverStatus
@@ -66,9 +68,18 @@ class ScreensTest(private val shot: Shot) {
         rule.setContent { DockModeTheme { shot.content() } }
         rule.mainClock.advanceTimeBy(4_000L)
         rule.onRoot().captureRoboImage("build/screens/${shot.name}.png")
+        shot.spokenTime?.let { rule.onAllNodesWithContentDescription(it).onFirst().assertExists() }
     }
 
-    class Shot(val name: String, val device: String, val content: @Composable () -> Unit) {
+    class Shot(
+        val name: String,
+        val device: String,
+        val spokenTime: String? = null,
+        val content: @Composable () -> Unit,
+    ) {
+        /** The time is drawn, not written, so a screen reader needs to be given it. */
+        fun saying(time: String) = Shot(name, device, time, content)
+
         override fun toString() = name
     }
 
@@ -160,14 +171,16 @@ class ScreensTest(private val shot: Shot) {
         fun shots(): List<Array<Any>> = buildList {
             ClockFace.entries.forEach { face ->
                 add(standby("face-$face-phone", PHONE, state(face(face), withEvents = face == ClockFace.Dial)))
-                add(standby("face-$face-upright", PHONE_UPRIGHT, state(face(face))))
+                val upright = standby("face-$face-upright", PHONE_UPRIGHT, state(face(face)))
+                add(if (face == ClockFace.Words) upright else upright.saying("10:28"))
                 add(standby("face-$face-tablet", TABLET, state(face(face))))
             }
             add(standby("face-Sky-dawn", PHONE, state(face(ClockFace.Sky)), at(6, 20)))
             add(standby("face-Sky-dusk", PHONE, state(face(ClockFace.Sky)), at(18, 12)))
             add(standby("face-Sky-night", PHONE, state(face(ClockFace.Sky)), at(22, 47)))
             add(standby("face-Words-en", PHONE_EN, state(face(ClockFace.Words)), is24Hour = false))
-            add(standby("face-Flip-12h", PHONE, state(face(ClockFace.Flip)), at(21, 5), is24Hour = false))
+            val evening = standby("face-Flip-12h", PHONE, state(face(ClockFace.Flip)), at(21, 5), is24Hour = false)
+            add(evening.saying("오후 9:05"))
             add(standby("night-Bold", PHONE, state(face(ClockFace.Bold), night = true), at(1, 11)))
             val nightWidgets = widgets(WidgetKind.Analog, WidgetKind.Month, Accent.Azure)
             add(standby("night-widgets", PHONE, state(nightWidgets, night = true)))
@@ -179,7 +192,8 @@ class ScreensTest(private val shot: Shot) {
             )
             pairs.forEach { (left, right, accent) ->
                 val shown = state(widgets(left, right, accent), withEvents = true)
-                add(standby("widgets-$left-phone", PHONE, shown))
+                val phone = standby("widgets-$left-phone", PHONE, shown)
+                add(if (left == WidgetKind.Analog || left == WidgetKind.Digital) phone.saying("10:28") else phone)
                 add(standby("widgets-$left-tablet", TABLET, shown))
                 add(standby("widgets-$left-upright", PHONE_UPRIGHT, shown))
             }

@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.jeiel85.dockmode.R
@@ -176,6 +177,8 @@ private fun FaceThumb(
                 .fillMaxWidth()
                 .aspectRatio(1.9f)
                 .clip(shape)
+                // A picture of the face; its name below is enough to choose it by.
+                .clearAndSetSemantics {}
                 .border(if (selected) 2.dp else 1.dp, if (selected) Paper else Color.White.copy(alpha = 0.14f), shape),
         ) {
             // Small enough that the burn-in movement would push the picture out of its frame.
