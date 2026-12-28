@@ -165,7 +165,8 @@ fun StandbyScreen(
                 )
             }
 
-            SidePanel(editor, landscape, Modifier.align(if (landscape) Alignment.CenterEnd else Alignment.BottomCenter)) {
+            val editorSide = if (landscape) Alignment.CenterEnd else Alignment.BottomCenter
+            SidePanel(editor, landscape, Modifier.align(editorSide)) {
                 EditorPanel(
                     page = StandbyPage.entries[pages.currentPage],
                     face = ClockFace.entries[faces.currentPage],
