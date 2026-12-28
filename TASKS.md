@@ -222,7 +222,7 @@
 - [ ] 실기기 확인: 스크린세이버 시작·종료(adb로 켤 수 없음), 어두운 방에서 야간 밝기가 알맞은지, 밤새 켜 두기
 - [x] 태블릿 확인 뒤 고친 것 다시 보기: 꾸미기 중 야간 색조 해제, 세로 볼드 가운데 배치, 홈 미리보기 동기화
 - [x] 저장소의 스토어·README 스크린샷 교체
-- [ ] Play Console 등록정보 교체
+- [x] Play Console 등록정보 교체 (2026-12-28 검토 제출)
 
 ## 후속 작업 후보
 
@@ -243,7 +243,7 @@
 - [x] (v2.0.0) 대기 화면에 '다음 일정'을 표시할지 결정 (`StandbyUiState.nextEvent`는 계산만 하고 화면에 쓰지 않음)
 - [x] (v2.0.0) 시계 12/24시간 표기를 시스템 설정에 맞출지 결정 (현재 항상 24시간제)
 - [x] (v2.0.0) 포토 프레임이 읽는 사진 수 상한 검토 (현재 기기의 모든 사진 URI를 메모리에 올림)
-- [ ] Play Console 스토어 등록정보를 `play_store/listing/`의 새 문구로 교체
+- [x] Play Console 스토어 등록정보를 `play_store/listing/`의 새 문구로 교체
 - [x] (v2.0.0) 쓰이지 않는 코드·문자열 정리 (`settings_clock_style_minimal`/`_digital`/`_calendar`, `standby_next_event_label`, `action_cancel`, `action_grant`, `BatteryStateRepository.currentChargingState()`)
 - [x] `window.statusBarColor`/`navigationBarColor` deprecation 대응 (WindowInsetsController 기반 대체)
 - [ ] 새 디자인 라이트 모드 경로 검증 (현재 dark 기본값)
