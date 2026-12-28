@@ -10,6 +10,7 @@ import io.jeiel85.dockmode.domain.model.WidgetSide
 /** What the standby screen reports back. The nullable ones need a system dialog, which a screen saver cannot open. */
 data class StandbyCallbacks(
     val onExit: () -> Unit = {},
+    val onEditing: (Boolean) -> Unit = {},
     val onPage: (StandbyPage) -> Unit = {},
     val onFace: (ClockFace) -> Unit = {},
     val onAccent: (Accent) -> Unit = {},

@@ -59,11 +59,12 @@ fun BoldFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
             Column(
                 Modifier.fillMaxSize().pixelShift().padding(inset * 1.2f),
                 verticalArrangement = Arrangement.spacedBy(inset * 0.8f, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 DateText(clock, label, colors.main)
                 val half = Modifier.weight(1f, fill = false).fillMaxSize()
-                RollingDigits(hours, glyphs, { hourBrush }, half, align = 0f, alignY = 1f)
-                RollingDigits(minutes, glyphs, { minuteBrush }, half, align = 0f, alignY = 0f)
+                RollingDigits(hours, glyphs, { hourBrush }, half, alignY = 1f)
+                RollingDigits(minutes, glyphs, { minuteBrush }, half, alignY = 0f)
                 StatusText(state, clock, label, colors.soft)
             }
         }

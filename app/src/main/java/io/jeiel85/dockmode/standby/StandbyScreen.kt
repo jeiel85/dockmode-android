@@ -105,7 +105,10 @@ fun StandbyScreen(
 
     val minute by clock.rememberMinute()
     val shift = burnInShift(settings.burnInGuard, minute)
-    val night by animateFloatAsState(if (state.isNight) 1f else 0f, tween(1_600), label = "night")
+    // The night look is lifted while editing: colours cannot be chosen when everything is red.
+    val onEditing by rememberUpdatedState(callbacks.onEditing)
+    LaunchedEffect(editor) { onEditing(editor) }
+    val night by animateFloatAsState(if (state.isNight && !editor) 1f else 0f, tween(1_600), label = "night")
     val showControls = stringResource(R.string.action_show_controls)
 
     CompositionLocalProvider(LocalPixelShift provides { shift }) {

@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -41,10 +43,12 @@ fun StandbyRoute(
         Box(Modifier.fillMaxSize().background(Ink))
         return
     }
-    NightBrightness(window, state.isNight)
+    var editing by remember { mutableStateOf(false) }
+    NightBrightness(window, state.isNight && !editing)
 
     val base = StandbyCallbacks(
         onExit = onExit,
+        onEditing = { editing = it },
         onPage = viewModel::setPage,
         onFace = viewModel::setFace,
         onAccent = viewModel::setAccent,

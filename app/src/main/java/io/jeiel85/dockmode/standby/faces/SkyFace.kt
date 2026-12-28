@@ -102,7 +102,7 @@ private fun Modifier.landscape(sky: SkyModel, moon: MoonPhase, surface: ImageBit
         val start = max(size.width * 0.56f, unit * 1.32f)
         Offset(lerp(start, size.width * 0.92f, sky.path), ground - unit * (0.02f + 0.56f * sky.altitude))
     } else {
-        Offset(size.width * (0.14f + 0.72f * sky.path), ground - size.height * (0.02f + 0.30f * sky.altitude))
+        Offset(size.width * (0.14f + 0.72f * sky.path), ground - size.height * (0.02f + 0.20f * sky.altitude))
     }
     val ridges = List(4) { layer -> ridge(size, ground, layer) }
     val night = Color(0xFF04060D)

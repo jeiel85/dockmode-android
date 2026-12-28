@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -79,6 +80,7 @@ import io.jeiel85.dockmode.ui.theme.Paper
 import io.jeiel85.dockmode.ui.theme.PaperDim
 import io.jeiel85.dockmode.ui.theme.colors
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeRoute(appContainer: AppContainer, onStartStandby: () -> Unit, onOpenSettings: () -> Unit) {
@@ -106,7 +108,9 @@ fun HomeRoute(appContainer: AppContainer, onStartStandby: () -> Unit, onOpenSett
         saver = saver,
         actions = HomeActions(
             onStart = onStartStandby,
+            onOpenClock = { viewModel.showClockPage(onStartStandby) },
             onFace = viewModel::setFace,
+            storedFace = viewModel::storedFace,
             onAccent = viewModel::setAccent,
             onScreenSaver = { openScreenSaverSettings(context) },
             onCalendar = { if (state.calendarGranted) openAppSettings(context) else calendar.request() },
@@ -118,7 +122,9 @@ fun HomeRoute(appContainer: AppContainer, onStartStandby: () -> Unit, onOpenSett
 
 class HomeActions(
     val onStart: () -> Unit = {},
+    val onOpenClock: () -> Unit = {},
     val onFace: (ClockFace) -> Unit = {},
+    val storedFace: suspend () -> ClockFace? = { null },
     val onAccent: (Accent) -> Unit = {},
     val onScreenSaver: () -> Unit = {},
     val onCalendar: () -> Unit = {},
@@ -165,8 +171,24 @@ private fun Showcase(state: HomeUiState, clock: StandbyClock, actions: HomeActio
     val colors = settings.accent.colors()
     val pager = rememberPagerState(settings.face.ordinal) { ClockFace.entries.size }
     val face = ClockFace.entries[pager.currentPage]
+    val scope = rememberCoroutineScope()
+    var followed by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(pager) {
-        snapshotFlow { pager.settledPage }.drop(1).collect { actions.onFace(ClockFace.entries[it]) }
+        snapshotFlow { pager.settledPage }.drop(1).collect {
+            if (it != followed) actions.onFace(ClockFace.entries[it])
+            followed = null
+        }
+    }
+    // The face may have been changed on the standby screen; following it is not a choice made here.
+    LifecycleResumeEffect(pager) {
+        val follow = scope.launch {
+            val stored = actions.storedFace()?.ordinal ?: return@launch
+            if (stored != pager.settledPage) {
+                followed = stored
+                pager.scrollToPage(stored)
+            }
+        }
+        onPauseOrDispose { follow.cancel() }
     }
     val shape = RoundedCornerShape(26.dp)
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -187,7 +209,10 @@ private fun Showcase(state: HomeUiState, clock: StandbyClock, actions: HomeActio
                     .aspectRatio(1.95f)
                     .clip(shape)
                     .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
-                    .clickable(onClickLabel = stringResource(R.string.home_start_standby), onClick = actions.onStart),
+                    .clickable(
+                        onClickLabel = stringResource(R.string.home_start_standby),
+                        onClick = actions.onOpenClock,
+                    ),
             ) {
                 ClockFaceView(ClockFace.entries[index], clock, colors, state.preview)
             }

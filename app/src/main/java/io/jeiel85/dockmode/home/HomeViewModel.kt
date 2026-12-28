@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -48,6 +49,16 @@ class HomeViewModel(
     fun refreshPermission() {
         calendarGranted.value = calendarRepository.hasReadPermission()
     }
+
+    /** Makes the clock the first screen; [onReady] runs once that is stored. */
+    fun showClockPage(onReady: () -> Unit) {
+        viewModelScope.launch {
+            settingsRepository.setPage(StandbyPage.Clock)
+            onReady()
+        }
+    }
+
+    suspend fun storedFace(): ClockFace = settingsRepository.settings.first().face
 
     fun setFace(face: ClockFace) = save {
         setFace(face)
