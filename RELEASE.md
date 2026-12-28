@@ -117,16 +117,15 @@ gh release download vX.Y.Z --pattern 'dockmode-*-release.aab'
 
 - [ ] 앱명, 패키지명, 아이콘, 스크린샷이 실제 앱과 일치 (v1.3.1에서 런처 아이콘을 새 그림(`art/icon-1024.png`)으로 교체함. 스토어 등록정보용 고해상도 아이콘(`play_store/graphics/app-icon-512.png`)과 피처 그래픽은 이전 그림 그대로이므로 Play Console 등록정보를 바꿀 때 함께 교체)
 - [ ] 광고 없음 상태가 실제 빌드와 일치 (광고 SDK 미포함 확인)
-- [ ] 네트워크 권한 없음 상태가 실제 Manifest와 일치 (`uses-permission`은 `READ_CALENDAR`, `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE`(`maxSdkVersion="32"`)만 존재하고 `INTERNET`은 없음)
-- [ ] 캘린더 권한과 사진 권한 사용 이유가 스토어 설명과 개인정보 안내에 반영
-- [ ] 사진 권한에 대해 Play Console이 요구하는 선언이 있는지 확인 ([play_store/listing/data-safety-form.md](play_store/listing/data-safety-form.md) §3)
+- [ ] 네트워크 권한 없음 상태가 실제 Manifest와 일치 (`uses-permission`은 `READ_CALENDAR`만 존재하고 `INTERNET`은 없음)
+- [ ] 캘린더 권한 사용 이유가 스토어 설명과 개인정보 안내에 반영
 - [ ] Release AAB 생성 커밋과 GitHub Release 태그 일치
 - [ ] mapping.txt 보존 (Play Console에 별도 업로드)
 - [ ] 실제 기기에서 StandbyActivity와 DreamService 수동 검증
 - [ ] 릴리즈 서명 설정 확인 ([docs/keystore-guide.md](docs/keystore-guide.md) 절차를 따라 키스토어/시크릿이 등록되어 있는지)
 - [ ] 개인정보 처리방침 URL 입력값이 <https://jeiel85.github.io/dockmode-android/privacy/> 인지 확인
 - [ ] [play_store/listing/](play_store/listing/) 의 KR/EN 짧은·긴 설명, 카테고리, 데이터 보안 양식, 콘텐츠 등급 답변을 Play Console에 반영했는지
-- [ ] [play_store/screenshots/](play_store/screenshots/) 5종 스크린샷 업로드
+- [ ] [play_store/screenshots/](play_store/screenshots/) 8종 스크린샷 업로드
 - [ ] Play Store 출시 전 앱명 `DockMode` 상표/중복 검토 ([docs/branding-research.md](docs/branding-research.md) 참고, 최종 결정은 사용자/변호사)
 
 ## 7. 업로드 키스토어 / Play App Signing

@@ -2,7 +2,7 @@
 
 ## 2026-12-28 (v2.0.0 준비: 대기 화면 재설계)
 
-- 작업: 대기 화면·홈·설정을 새로 만들고 버전을 v2.0.0으로 올림. 태그·GitHub Release·Play 업로드는 하지 않음.
+- 작업: 대기 화면·홈·설정을 새로 만들고 버전을 v2.0.0으로 올림.
 - 주요 변경 사항:
   - 신규: `standby/pages/`, `standby/faces/`, `standby/widgets/`, `standby/draw/`, `standby/EditorPanel.kt`, `ControlBar.kt`, `permission/SystemRequests.kt`, `data/alarm/`, `data/settings/LegacySettings.kt`, `util/`의 시각·달·하늘 계산, `res/font/`, `res/drawable-nodpi/moon.webp`(원본 `art/moon-1024.png`, Codex 이미지 생성)
   - 삭제: 이전 프리셋·테마·위젯, `data/gallery/`, 사진 권한
@@ -10,6 +10,9 @@
   - CI: 테스트를 먼저 돌리고 `dockmode-screens`, `dockmode-debug-apk` 산출물을 올림
   - 결정: ADR-014
 - 검증: 로컬 Gradle 미실행(가용 램 부족). PR의 GitHub Actions에서 단위 테스트, ktlint, detekt, debug APK, release APK·AAB 빌드. 화면 이미지로 잘린 글자와 겹침을 찾아 고침
+- 태블릿 확인(TB320FC): 대기 화면 시작, 밀기, 버튼 막대, 꾸미기 창, 조도 센서 야간 전환과 창 밝기 2%, 사진 선택과 재시작 뒤 유지, 회전. 스크린세이버는 adb로 켤 수 없어 미확인
+- PR 5 리뷰(Codex) 1건 반영: 화면 낭독기가 그림으로 그린 시각을 읽도록 수정하고 `ScreensTest`에 확인 추가
+- 출시: 사용자 지시로 v2.0.0 태그, GitHub Release, Play 비공개·내부 테스트에 올리기로 함. 정식 출시는 하지 않음
 - 후속 작업: `TASKS.md` Milestone 11
 
 ## 2026-12-26 (v1.3.2 릴리즈 준비: 완성도 점검 결함 수정)
