@@ -186,6 +186,21 @@ class ScreensTest(private val shot: Shot) {
                 add(if (face == ClockFace.Words) upright else upright.saying("10:28"))
                 add(standby("face-$face-tablet", TABLET, state(face(face))))
             }
+            // An event with a real title, which is longer than the samples above, on every face.
+            val longTitle = events.first().copy(title = "소그룹 | 겨울 수련회 준비 모임")
+            ClockFace.entries.forEach { face ->
+                val busy = state(face(face), withEvents = true)
+                val withTitle = busy.copy(nextEvent = longTitle)
+                add(standby("event-$face-upright", PHONE_UPRIGHT, withTitle, is24Hour = false))
+                add(standby("event-$face-phone", PHONE, withTitle, is24Hour = false))
+                add(standby("event-$face-short", PHONE_UPRIGHT, busy, is24Hour = false))
+            }
+            val endless = events.first().copy(title = "분기 계획 회의 ".repeat(30).trim())
+            listOf(ClockFace.Serif, ClockFace.Words, ClockFace.Dial).forEach { face ->
+                val crowded = state(face(face), withEvents = true).copy(nextEvent = endless)
+                add(standby("event-$face-endless", PHONE, crowded, is24Hour = false))
+                add(standby("event-$face-endless-upright", PHONE_UPRIGHT, crowded, is24Hour = false))
+            }
             add(standby("face-Sky-dawn", PHONE, state(face(ClockFace.Sky)), at(6, 20)))
             add(standby("face-Sky-dusk", PHONE, state(face(ClockFace.Sky)), at(18, 12)))
             add(standby("face-Sky-night", PHONE, state(face(ClockFace.Sky)), at(22, 47)))

@@ -37,6 +37,7 @@ fun BoldFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
         val unit = min(maxWidth, maxHeight)
         val label = unit * 0.058f
         val inset = unit * 0.075f
+        val event = EventColors(title = colors.soft, time = colors.main, mark = colors.main)
         if (maxWidth > maxHeight) {
             val colon = digits.indexOf(':')
             Column(
@@ -45,7 +46,7 @@ fun BoldFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
             ) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     DateText(clock, label, colors.main)
-                    StatusText(state, clock, label, colors.soft, Modifier.padding(start = inset))
+                    StatusText(state, clock, label, colors.soft, Modifier.padding(start = inset), event)
                 }
                 RollingDigits(
                     text = digits,
@@ -65,7 +66,7 @@ fun BoldFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
                 val half = Modifier.weight(1f, fill = false).fillMaxSize()
                 RollingDigits(hours, glyphs, { hourBrush }, half, alignY = 1f)
                 RollingDigits(minutes, glyphs, { minuteBrush }, half, alignY = 0f)
-                StatusText(state, clock, label, colors.soft)
+                StatusText(state, clock, label, colors.soft, event = event)
             }
         }
     }

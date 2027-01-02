@@ -72,7 +72,8 @@ fun DialFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 AnalogDial(clock, dial, Modifier.size(unit * 0.88f))
-                DialDate(clock, colors, state, unit, Alignment.CenterHorizontally)
+                val margin = Modifier.padding(horizontal = unit * 0.1f)
+                DialDate(clock, colors, state, unit, Alignment.CenterHorizontally, margin)
             }
         }
     }
@@ -105,7 +106,8 @@ private fun DialDate(
                 color = Paper,
                 maxLines = 1,
             )
-            StatusText(state, clock, unit * 0.058f, PaperDim, Modifier.padding(top = unit * 0.035f))
+            val event = EventColors(title = Paper, time = PaperDim, mark = colors.main)
+            StatusText(state, clock, unit * 0.058f, PaperDim, Modifier.padding(top = unit * 0.035f), event)
         }
     }
 }

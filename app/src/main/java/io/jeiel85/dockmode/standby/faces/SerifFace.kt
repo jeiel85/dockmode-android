@@ -60,7 +60,8 @@ fun SerifFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, 
                 RollingDigits(digits.substringBefore(':'), glyphs, { ink }, line, tracking = 0.05f)
                 RollingDigits(digits.substringAfter(':'), glyphs, { colonInk }, line, tracking = 0.05f)
             }
-            StatusText(state, clock, unit * 0.052f, colors.soft.copy(alpha = 0.75f))
+            val quiet = colors.soft.copy(alpha = 0.75f)
+            StatusText(state, clock, unit * 0.052f, quiet, event = EventColors(colors.soft, quiet, colors.main))
         }
     }
 }
