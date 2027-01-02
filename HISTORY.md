@@ -7,6 +7,7 @@
   - 신규: `standby/faces/NextEvent.kt` (한 줄에 들어가면 한 줄, 아니면 제목 두 줄까지와 시각. 눕힌 세리프처럼 자리가 한 줄뿐이면 제목만 줄임)
   - 갱신: `ClockFaceView.kt`에 `FaceFooter`를 두어 글자·플립 시계가 함께 씀. 세로에서는 일정이 날짜 아래로 내려감. 나머지 네 시계도 같은 일정 표시를 씀
   - 테스트: `NextEventTest`(여섯 시계 × 세 화면), `ScreensTest`에 일정이 있는 화면 24장
+  - CI: 첫 실행에서 Robolectric이 `android-all-instrumented`를 시험 도중 받다가 끊겨 화면 시험 122개가 한꺼번에 실패함. 시험 전에 내려받아 해시를 확인하고 캐시하는 단계를 `android-ci.yml`에 더함
 - 검증: 로컬에서 `NextEventTest`, `ScreensTest`, ktlint, detekt. 화면 이미지로 세로·가로 배치 확인. 전체 시험과 빌드는 CI. 실기기에서는 확인하지 못함
 
 ## 2026-12-28 (Play 스토어 등록정보를 2.0.0에 맞춤)
