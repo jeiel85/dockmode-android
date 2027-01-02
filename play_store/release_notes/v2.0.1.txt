@@ -1,0 +1,14 @@
+<ko-KR>
+폰을 세로로 세워 쓸 때 다음 일정의 제목이 잘리던 문제를 고쳤습니다.
+
+· 일정이 날짜 아래에 따로 자리를 얻어 제목이 끝까지 보입니다.
+· 제목이 길면 두 줄까지 나오고 시각은 그 아래에 표시됩니다.
+· 여섯 가지 시계에 모두 적용됩니다.
+</ko-KR>
+<en-US>
+Fixed the next event being cut off when the phone stands upright.
+
+· The event now has its own place under the date, so the whole title can be read
+· Long titles use up to two lines, with the time below
+· Applies to all six clocks
+</en-US>

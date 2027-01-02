@@ -71,7 +71,8 @@ fun SkyFace(clock: StandbyClock, state: StandbyUiState, modifier: Modifier = Mod
                 modifier = Modifier.fillMaxWidth().height(unit * if (landscape) 0.29f else 0.27f),
             )
             DateText(clock, unit * 0.06f, Color.White)
-            StatusText(state, clock, unit * 0.05f, Color.White.copy(alpha = 0.8f))
+            val quiet = Color.White.copy(alpha = 0.8f)
+            StatusText(state, clock, unit * 0.05f, quiet, event = EventColors(Color.White, quiet, quiet))
         }
     }
 }

@@ -1,8 +1,12 @@
 package io.jeiel85.dockmode.standby.faces
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,8 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import io.jeiel85.dockmode.R
 import io.jeiel85.dockmode.domain.model.ChargingState
@@ -24,6 +26,8 @@ import io.jeiel85.dockmode.standby.draw.displayText
 import io.jeiel85.dockmode.standby.draw.rememberMinute
 import io.jeiel85.dockmode.standby.draw.spokenTime
 import io.jeiel85.dockmode.ui.theme.AccentColors
+import io.jeiel85.dockmode.ui.theme.Paper
+import io.jeiel85.dockmode.ui.theme.PaperDim
 import io.jeiel85.dockmode.util.Formatters
 
 @Composable
@@ -71,6 +75,33 @@ internal fun DateText(clock: StandbyClock, size: Dp, color: Color, modifier: Mod
     )
 }
 
+/**
+ * The line under a clock: the date with the battery or the next event beside it. On an upright screen they
+ * would squeeze each other, so there the event goes under the date.
+ */
+@Composable
+internal fun FaceFooter(
+    state: StandbyUiState,
+    clock: StandbyClock,
+    size: Dp,
+    upright: Boolean,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    val event = EventColors(title = Paper, time = PaperDim, mark = accent)
+    if (upright && state.nextEvent != null) {
+        Column(modifier.fillMaxWidth(), Arrangement.spacedBy(size * 0.7f)) {
+            DateText(clock, size, PaperDim)
+            StatusText(state, clock, size, PaperDim, event = event)
+        }
+    } else {
+        Row(modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            DateText(clock, size, PaperDim)
+            StatusText(state, clock, size, PaperDim, Modifier.padding(start = size), event)
+        }
+    }
+}
+
 /** Battery level, or the next event when there is one today. */
 @Composable
 internal fun StatusText(
@@ -79,21 +110,10 @@ internal fun StatusText(
     size: Dp,
     color: Color,
     modifier: Modifier = Modifier,
+    event: EventColors = EventColors(color, color, color),
 ) {
-    val event = state.nextEvent
-    if (event != null) {
-        val locale = currentLocale()
-        Text(
-            text = Formatters.formatTime(event.startsAtMillis, locale, clock.is24Hour) + "  " +
-                event.title.ifBlank { stringResource(R.string.event_untitled) },
-            style = displayText(size),
-            color = color,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = modifier,
-        )
-        return
-    }
+    val next = state.nextEvent
+    if (next != null) return NextEvent(next, clock, size, event, modifier)
     val level = state.battery.levelPercent ?: return
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         BatteryGlyph(

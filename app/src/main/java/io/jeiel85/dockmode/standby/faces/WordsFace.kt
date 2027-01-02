@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import io.jeiel85.dockmode.standby.StandbyUiState
 import io.jeiel85.dockmode.standby.draw.StandbyClock
@@ -38,7 +39,6 @@ import io.jeiel85.dockmode.ui.theme.AccentColors
 import io.jeiel85.dockmode.ui.theme.Ink
 import io.jeiel85.dockmode.ui.theme.Outfit
 import io.jeiel85.dockmode.ui.theme.Paper
-import io.jeiel85.dockmode.ui.theme.PaperDim
 import io.jeiel85.dockmode.util.WordClock
 
 /** The time spelled out: a letter board in Korean, large words in other languages. */
@@ -47,11 +47,13 @@ fun WordsFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, 
     val time by clock.rememberMinuteTime()
     BoxWithConstraints(modifier.fillMaxSize().background(Ink)) {
         val unit = min(maxWidth, maxHeight)
+        val upright = maxHeight >= maxWidth
+        val korean = currentLocale().language == "ko"
         Column(
             Modifier.fillMaxSize().pixelShift().padding(horizontal = unit * 0.09f, vertical = unit * 0.08f),
             verticalArrangement = Arrangement.spacedBy(unit * 0.05f),
         ) {
-            if (currentLocale().language == "ko") {
+            if (korean) {
                 KoreanBoard(
                     clock,
                     WordClock.koreanCells(time.hour, time.minute),
@@ -61,10 +63,9 @@ fun WordsFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, 
             } else {
                 EnglishWords(WordClock.english(time.hour, time.minute), colors, Modifier.weight(1f).fillMaxWidth())
             }
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                DateText(clock, unit * 0.052f, PaperDim)
-                StatusText(state, clock, unit * 0.052f, PaperDim, Modifier.padding(start = unit * 0.05f))
-            }
+            // Upright the board fills the width, and its letters stand a little inside their cells.
+            val inset = if (upright && korean) unit * 0.02f else 0.dp
+            FaceFooter(state, clock, unit * 0.052f, upright, colors.main, Modifier.padding(horizontal = inset))
         }
     }
 }

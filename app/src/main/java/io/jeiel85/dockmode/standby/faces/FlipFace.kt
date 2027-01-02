@@ -49,7 +49,6 @@ import io.jeiel85.dockmode.standby.draw.rememberMinute
 import io.jeiel85.dockmode.standby.draw.rememberMinuteTime
 import io.jeiel85.dockmode.ui.theme.AccentColors
 import io.jeiel85.dockmode.ui.theme.Ink
-import io.jeiel85.dockmode.ui.theme.PaperDim
 import io.jeiel85.dockmode.util.Formatters
 
 /** Split-flap clock. */
@@ -82,10 +81,7 @@ fun FlipFace(clock: StandbyClock, colors: AccentColors, state: StandbyUiState, m
                     FlipCard(minutes, glyphs, colors, null, Modifier.weight(1f, fill = false).then(upright))
                 }
             }
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                DateText(clock, label, PaperDim)
-                StatusText(state, clock, label, PaperDim, Modifier.padding(start = gap))
-            }
+            FaceFooter(state, clock, label, upright = !landscape, accent = colors.main)
         }
     }
 }
